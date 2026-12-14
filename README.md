@@ -12,7 +12,7 @@ Python (pandas, openpyxl) for data cleaning · Recharts · Vercel. Free plans on
 |---|---|---|
 | 0 | Project setup, home page, deploy pipeline | ✅ |
 | 1 | Workbook inspection and cleaning rules | ✅ (see below) |
-| 2 | Database tables and access rules | ⏳ |
+| 2 | Database tables and access rules (`supabase/migrations`, `/status`) | ✅ |
 | 3 | Import and cleaning (Python) | ⏳ |
 | 4 | Comment themes (Supabase built-in embeddings) | ⏳ |
 | 5 | Learner feedback form (`/feedback`) | ⏳ |
@@ -30,8 +30,21 @@ npm run dev                  # http://localhost:3000
 ## Environment variables
 
 See `.env.example`. Real values live only in `.env.local` (ignored by Git) and in
-Vercel → Project → Settings → Environment Variables. `SUPABASE_SERVICE_ROLE_KEY` is
+Vercel → Project → Settings → Environment Variables. `SUPABASE_SECRET_KEY` is
 server-only and must never get the `NEXT_PUBLIC_` prefix.
+
+## Database (Stage 2)
+
+Run the files in `supabase/migrations/` in order in the Supabase SQL Editor:
+
+1. `001_schema.sql`: tables, keys and rules (ratings 1–5, one response per learner per module,
+   module must belong to the learner's batch, lowercase emails)
+2. `002_security.sql`: staff allowlist, Row Level Security on every table, explicit grants
+   (public: nothing · staff: read all + record actions · server: full)
+3. `003_views.sql`: `feedback_enriched` (every clean response joined to learner, batch,
+   course, module, trainer) and `table_counts`
+
+`/status` shows live row counts and checks that the public key cannot read any data.
 
 ## Workbook findings (Stage 1)
 
