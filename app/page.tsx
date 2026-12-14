@@ -1,6 +1,5 @@
 import HeroArt from "@/components/HeroArt";
-import ThemeToggle from "@/components/ThemeToggle";
-import { EchoWordmark } from "@/components/EchoMark";
+import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 
 type Action = {
   eyebrow: string;
@@ -81,10 +80,7 @@ function ActionCard({ a }: { a: Action }) {
 export default function HomePage() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-5 py-5 sm:px-8">
-      <header className="flex items-center justify-between">
-        <EchoWordmark />
-        <ThemeToggle />
-      </header>
+      <SiteHeader />
 
       <main className="grid flex-1 items-center gap-6 py-8 lg:grid-cols-[1.15fr_1fr] lg:gap-10">
         <section className="dot-grid relative flex min-h-[420px] flex-col justify-between overflow-hidden rounded-[28px] border border-line bg-surface p-7 sm:p-10">
@@ -112,10 +108,7 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="flex flex-col gap-2 border-t border-line pt-4 text-xs text-subtle sm:flex-row sm:items-center sm:justify-between">
-        <span className="font-mono uppercase tracking-[0.14em]">© 2026 Techademy</span>
-        <span>Echo by Techademy · for every learner&apos;s voice</span>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
