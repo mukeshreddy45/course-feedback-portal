@@ -49,11 +49,11 @@ function ActionCard({ a }: { a: Action }) {
       <h2 className="mt-2 text-xl font-semibold tracking-tight">{a.title}</h2>
       <p className="mt-2 text-sm leading-relaxed text-muted">{a.body}</p>
 
-      <div className="mt-5 flex items-center gap-3">
+      <div className="mt-5 flex flex-wrap items-center gap-3">
         {live ? (
           <a
             href={a.href}
-            className={`inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-opacity hover:opacity-90 ${button}`}
+            className={`inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full px-5 text-sm font-semibold transition-opacity hover:opacity-90 ${button}`}
           >
             {a.cta}
             <Arrow />
@@ -62,12 +62,12 @@ function ActionCard({ a }: { a: Action }) {
           <>
             <span
               aria-disabled="true"
-              className={`inline-flex h-11 cursor-not-allowed items-center gap-2 rounded-full px-5 text-sm font-semibold opacity-40 ${button}`}
+              className={`inline-flex h-11 cursor-not-allowed items-center gap-2 whitespace-nowrap rounded-full px-5 text-sm font-semibold opacity-40 ${button}`}
             >
               {a.cta}
               <Arrow />
             </span>
-            <span className="rounded-full bg-brand-dim px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-brand-ink">
+            <span className="whitespace-nowrap rounded-full bg-brand-dim px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-brand-ink">
               Opens in {a.stage}
             </span>
           </>
