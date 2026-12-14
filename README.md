@@ -14,7 +14,7 @@ Python (pandas, openpyxl) for data cleaning · Recharts · Vercel. Free plans on
 | 1 | Workbook inspection and cleaning rules | ✅ (see below) |
 | 2 | Database tables and access rules (`supabase/migrations`, `/status`) | ✅ |
 | 3 | Import and cleaning (`scripts/`, Python) | ✅ |
-| 4 | Comment themes (Supabase built-in embeddings) | ⏳ |
+| 4 | Comment themes (`supabase/functions/tag-comments`, built-in gte-small) | ✅ |
 | 5 | Learner feedback form (`/feedback`) | ⏳ |
 | 6 | Team login and 6 dashboards (`/dashboard/*`), `/data` | ⏳ |
 | 7–8 | Testing, docs, final deploy | ⏳ |
@@ -99,3 +99,33 @@ Unknown names are rejected, never guessed.
 - A duplicate is the same learner + module. The latest submission time wins; exact copies keep the later row.
 - Rows are validated before de-duplication, so an invalid later submission never replaces a valid earlier one.
 - A row failing several checks lists every reason.
+
+## Comment themes (Stage 4)
+
+Each comment is tagged with up to two themes from a fixed checklist, using Supabase's built-in
+**gte-small** embedding model inside an Edge Function. No external AI service is called, so
+learner comments never leave Supabase.
+
+- **Checklist** (`themes`): *improve*: Pace, Practice, Audio/Tech, Recordings, Punctuality,
+  Doubt handling, Content, Explanation, Language, Other · *liked*: Clear explanations,
+  Interactive, Hands-on practice, Live coding, Real-world examples, Quizzes, Notes & slides,
+  Doubt solving, Other.
+- **How:** each theme's description and example sentences (`theme_examples`) and each comment
+  are turned into meaning vectors. A comment gets the theme with the closest example. A second
+  theme is kept when it scores within `second_margin` of the first, and anything below
+  `min_score` becomes **Other**, so nothing is guessed.
+- **Stored beside the data:** `comment_themes` (response, box, rank 1–2, theme, score). The
+  original comments are never changed.
+- **Review:** `select * from comment_theme_summary;` lists every distinct comment with its
+  theme(s) and scores.
+- **Tune:** `update theme_settings set min_score = 0.85;`, then `delete from comment_themes;`,
+  then run the backfill again.
+
+Deploy: Supabase → Edge Functions → Deploy a new function → name `tag-comments` → paste
+`supabase/functions/tag-comments/index.ts` → Deploy. Backfill: Test with body
+`{"mode":"backfill"}`, repeating until `"status": "done"`.
+
+### Known limits
+- gte-small is trained on English; mixed-language comments may land in **Other** (still shown in full).
+- Themes describe what a comment is *about*. Whether it's praise or a problem comes from the
+  box it was typed in.
