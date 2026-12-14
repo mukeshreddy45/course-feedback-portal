@@ -21,3 +21,6 @@ __pycache__/
 .vercel
 .DS_Store
 Thumbs.db
+
+# Cleaning script output (CSV copies for checking; the database is the source of truth)
+/data/output/

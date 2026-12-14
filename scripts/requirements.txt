@@ -1,0 +1,5 @@
+# Python packages for the data import (install in the 'echo' conda environment)
+pandas>=2.0
+openpyxl>=3.1
+supabase>=2.0
+python-dotenv>=1.0

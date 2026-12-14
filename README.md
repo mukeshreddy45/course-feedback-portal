@@ -13,7 +13,7 @@ Python (pandas, openpyxl) for data cleaning · Recharts · Vercel. Free plans on
 | 0 | Project setup, home page, deploy pipeline | ✅ |
 | 1 | Workbook inspection and cleaning rules | ✅ (see below) |
 | 2 | Database tables and access rules (`supabase/migrations`, `/status`) | ✅ |
-| 3 | Import and cleaning (Python) | ⏳ |
+| 3 | Import and cleaning (`scripts/`, Python) | ✅ |
 | 4 | Comment themes (Supabase built-in embeddings) | ⏳ |
 | 5 | Learner feedback form (`/feedback`) | ⏳ |
 | 6 | Team login and 6 dashboards (`/dashboard/*`), `/data` | ⏳ |
@@ -62,3 +62,40 @@ Batch_Modules (24) are clean. Feedback_Responses has 473 rows with planted issue
 | Missing or out-of-range rating | 2 / 2 | Rejected with reason |
 
 Expected result: **473 raw = 449 clean + 15 rejected + 9 duplicates.**
+
+## Import and cleaning (Stage 3)
+
+The original workbook is kept unchanged in `data/`. All cleaning is done by code:
+
+| File | What it does |
+|---|---|
+| `scripts/cleaning_rules.py` | One small function per rule: `normalise_email`, `fix_module_name`, `parse_timestamp`, `check_rating`, `clean_comment` |
+| `scripts/import_workbook.py` | Reads the 4 tabs → loads reference tables → cleans and validates every row (all reasons recorded) → removes duplicates (latest response kept) → writes raw, rejected and clean rows to Supabase via its API → logs the run → re-counts in the database and stops on any mismatch |
+| `scripts/test_cleaning_rules.py` | Checks each rule against the messy values found in the workbook |
+
+Run it (Anaconda Prompt, from the project folder):
+
+```bash
+conda create -n echo python=3.11 -y
+conda activate echo
+pip install -r scripts/requirements.txt
+python scripts/test_cleaning_rules.py           # 27 checks
+python scripts/import_workbook.py --dry-run     # clean only, CSV copies in data/output
+python scripts/import_workbook.py               # write to Supabase (needs .env.local)
+```
+
+`.env.local` needs `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY` (see `.env.example`).
+Re-running is safe: only historical rows are replaced; portal submissions are never touched,
+and a portal submission wins over an older historical row for the same learner and module.
+
+**Module alias mapping.** Names are matched on a key made of lowercase letters and digits only,
+so `Javascript`, `seo`, `DeepLearning`, `react` and `Machine learning` resolve to the official
+names. The mapping lives in the `module_aliases` table, with a note listing each variant seen.
+Unknown names are rejected, never guessed.
+
+### Assumptions
+- Dates without a time zone are Indian Standard Time.
+- `DD/MM/YYYY` (confirmed by the data, see Stage 1).
+- A duplicate is the same learner + module. The latest submission time wins; exact copies keep the later row.
+- Rows are validated before de-duplication, so an invalid later submission never replaces a valid earlier one.
+- A row failing several checks lists every reason.
