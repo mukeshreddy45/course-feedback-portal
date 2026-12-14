@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 };
 
 type Count = { table_name: string; row_count: number };
+type ImportRun = { run_at: string; raw_rows: number; accepted: number; rejected: number; duplicates: number };
 
 const GROUPS: { title: string; tables: string[] }[] = [
   { title: "Reference data", tables: ["batches", "learners", "trainers", "modules", "module_aliases", "batch_modules"] },
@@ -26,11 +27,18 @@ async function loadStatus() {
     .select("table_name,row_count");
   if (error) return { state: "error" as const, message: error.message };
 
+  const { data: runs } = await supabaseAdmin()
+    .from("data_quality_log")
+    .select("run_at,raw_rows,accepted,rejected,duplicates")
+    .order("run_id", { ascending: false })
+    .limit(1);
+  const lastImport = ((runs ?? [])[0] ?? null) as ImportRun | null;
+
   // Try to read learners with the PUBLIC key. Success here would be a leak.
   const pub = await supabasePublic().from("learners").select("learner_id").limit(1);
   const publicBlocked = Boolean(pub.error) || (pub.data?.length ?? 0) === 0;
 
-  return { state: "ok" as const, counts: (data ?? []) as Count[], publicBlocked };
+  return { state: "ok" as const, counts: (data ?? []) as Count[], publicBlocked, lastImport };
 }
 
 function Pill({ ok, children }: { ok: boolean; children: React.ReactNode }) {
@@ -83,7 +91,26 @@ export default async function StatusPage() {
         )}
 
         {s.state === "ok" && (
-          <div className="mt-8 grid gap-4 sm:grid-cols-3">
+          <section className="mt-6 rounded-[20px] border border-line bg-surface p-5">
+            <h2 className="micro">Last workbook import</h2>
+            {s.lastImport ? (
+              <p className="mt-3 font-mono text-sm tabular-nums">
+                {s.lastImport.raw_rows} raw ={" "}
+                <span className="text-ok">{s.lastImport.accepted} clean</span> +{" "}
+                <span className="text-danger">{s.lastImport.rejected} rejected</span> +{" "}
+                <span className="text-warn">{s.lastImport.duplicates} duplicates</span>
+                <span className="ml-3 text-subtle">
+                  {new Date(s.lastImport.run_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })} IST
+                </span>
+              </p>
+            ) : (
+              <p className="mt-3 text-sm text-muted">Not imported yet. Run scripts/import_workbook.py.</p>
+            )}
+          </section>
+        )}
+
+        {s.state === "ok" && (
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
             {GROUPS.map((g) => (
               <section key={g.title} className="rounded-[20px] border border-line bg-surface p-5">
                 <h2 className="micro">{g.title}</h2>
