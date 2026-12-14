@@ -1,0 +1,23 @@
+# dependencies
+/node_modules
+
+# Next.js build output
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Environment files: real keys NEVER go to GitHub.
+# Only .env.example (empty placeholders) is committed.
+.env*
+!.env.example
+
+# Python (cleaning scripts)
+__pycache__/
+*.pyc
+.venv/
+
+# Vercel / OS
+.vercel
+.DS_Store
+Thumbs.db

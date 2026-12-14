@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+/* Dark mode is driven by <html data-theme="dark|light">, set before first paint in layout.tsx */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------- Echo design tokens ----------
+   Same house rules as Techademy's other tools (status colours, mono numbers),
+   with Echo's own indigo -> violet brand and star gold for ratings. */
+:root {
+  --bg: #f6f6fa;
+  --surface: #ffffff;
+  --surface-2: #eeeef5;
+  --ink: #12121d;
+  --muted: #55556a;
+  --subtle: #8a8aa0;
+  --line: rgba(18, 18, 29, 0.08);
+  --line-strong: rgba(18, 18, 29, 0.16);
+
+  --brand: #5458e8;
+  --brand-2: #7c4deb;
+  --brand-ink: #3f42c9;
+  --brand-dim: rgba(84, 88, 232, 0.1);
+  --star: #e3a21a;
+
+  --ok: #0f9d6b;
+  --warn: #c98400;
+  --danger: #dc3a3a;
+  --info: #3f6fd8;
+
+  --cta-bg: #12121d;
+  --cta-ink: #f6f6fa;
+  --grid-dot: rgba(18, 18, 29, 0.07);
+  --glow: rgba(99, 102, 241, 0.18);
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #0b0b14;
+  --surface: #12121d;
+  --surface-2: #1a1a28;
+  --ink: #f1f1f6;
+  --muted: #a3a3b8;
+  --subtle: #6e6e85;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+
+  --brand: #6366f1;
+  --brand-2: #8b5cf6;
+  --brand-ink: #c7c8ff;
+  --brand-dim: rgba(99, 102, 241, 0.16);
+  --star: #f5b83d;
+
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --info: #7ba3f5;
+
+  --cta-bg: #f1f1f6;
+  --cta-ink: #0b0b14;
+  --grid-dot: rgba(255, 255, 255, 0.06);
+  --glow: rgba(99, 102, 241, 0.28);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-dim: var(--brand-dim);
+  --color-star: var(--star);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --color-cta: var(--cta-bg);
+  --color-cta-ink: var(--cta-ink);
+
+  --font-sans: var(--font-sans-app), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-app), ui-monospace, monospace;
+  --font-serif: var(--font-serif-app), ui-serif, Georgia, serif;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
+}
+
+/* Small capital labels in mono, like "WELCOME BACK" in the house style */
+.micro {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--subtle);
+}
+
+/* Soft dotted grid used behind hero panels */
+.dot-grid {
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
