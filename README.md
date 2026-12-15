@@ -70,6 +70,8 @@ Run the files in `supabase/migrations/` in order in the Supabase SQL Editor:
 4. `004_comment_themes.sql`: comment themes (Stage 4)
 5. `005_dashboards.sql`: dashboard functions (Stage 6)
 6. `006_fixes.sql`: fixes found in testing (staff read access to `theme_examples`)
+7. `009_health.sql`: Programme health numbers for the Overview and Batch comparison
+   (007 and 008 belong to the LMS add-on on its own branch; 009 does not need them)
 
 `/status` shows live row counts and checks that the public key cannot read any data.
 
@@ -234,6 +236,30 @@ A batch's response rate is the average of its module response rates.
 - The public endpoints (email lookup, submit) are rate-limited per device to slow down email guessing.
 - Re-running the import with learners added outside the workbook is reported as
   "+N added outside the workbook" instead of a failure.
+
+### Programme health (severity bands)
+
+The Overview has a **Programme health** panel, and Batch comparison has a **Health per batch-module**
+table. Every batch-module is sorted into a band for its average overall rating and for its response rate:
+
+| Band | Overall rating | Response rate |
+|---|---|---|
+| Critical | below 2.5 | below 30% |
+| Needs attention / Low Response | 2.5 – 3.0 | 30 – 50% |
+| Watch / OK | 3.0 – 3.5 | 50 – 75% |
+| Good | 3.5 and above | 75% and above |
+
+- The brief's own lines stay exact: below 3.0 is what Needs attention lists, and every rate below 50%
+  is labelled **Low Response**.
+- Fewer than 5 responses is shown as **Low sample** and is never called Critical.
+- **Weakest rating** shows which of Teaching, Content, Pace and Overall gets the largest share of 1–2★
+  answers (on the sample data: Pace, 13.4%).
+- **Most urgent** lists the lowest-rated batch-modules. Clicking any band opens Batch comparison
+  filtered to that band.
+- Everything follows the course, batch, trainer and date filters. All thresholds live in one file,
+  `lib/dashboard/severity.ts`.
+- On the sample data: rating 1 Critical, 2 Needs attention, 6 Watch, 15 Good; response rate
+  2 Critical, 1 Low, 13 OK, 8 Good (24 batch-modules).
 
 ### Test checklist (assignment Phase 6)
 

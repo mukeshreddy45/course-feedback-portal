@@ -6,7 +6,7 @@ import { flatParams, loadFilterOptions, parseFilters, rpcArgs, type SearchParams
 import FilterBar from "@/components/dashboard/FilterBar";
 import { ParamPicker } from "@/components/dashboard/Pickers";
 import { MetricBars } from "@/components/dashboard/charts";
-import { Badge, Card, Empty, ErrorBox, PageHeader, Rating, SmallSample, TableWrap, Td, Th, TextLink, withParams } from "@/components/dashboard/ui";
+import { Badge, Card, Empty, ErrorBox, PageHeader, Rating, SmallSample, TableWrap, Td, Th, TextLink, withParams, RatingSeverity } from "@/components/dashboard/ui";
 
 export const metadata: Metadata = { title: "Module across batches · Echo" };
 
@@ -86,7 +86,10 @@ export default async function ModulesPage({ searchParams }: { searchParams: Prom
                   <Td right><Rating value={r.teaching} /></Td>
                   <Td right><Rating value={r.content} /></Td>
                   <Td right><Rating value={r.pace} /></Td>
-                  <Td right><Rating value={r.overall} /></Td>
+                  <Td right>
+                    <Rating value={r.overall} />
+                    <span className="mt-1 block"><RatingSeverity overall={r.overall} responses={r.responses} /></span>
+                  </Td>
                   <Td right mono>{r.responses}<SmallSample n={r.responses} /></Td>
                 </tr>
               ))}

@@ -1,6 +1,7 @@
 // Shared building blocks for the team dashboards, in the house style:
 // mono numbers, small capital labels, soft cards, consistent status colours.
 import Link from "next/link";
+import { RATE_BAND_INFO, RATING_BAND_INFO, rateBand, ratingBand } from "@/lib/dashboard/severity";
 
 export function PageHeader({
   title,
@@ -74,9 +75,10 @@ export function Rating({ value }: { value: number | string | null | undefined })
   );
 }
 
-export function Badge({ tone, children }: { tone: "danger" | "warn" | "ok" | "info" | "neutral"; children: React.ReactNode }) {
+export function Badge({ tone, children }: { tone: "danger" | "orange" | "warn" | "ok" | "info" | "neutral"; children: React.ReactNode }) {
   const styles = {
     danger: "bg-danger/12 text-danger",
+    orange: "bg-orange/12 text-orange",
     warn: "bg-warn/12 text-warn",
     ok: "bg-ok/12 text-ok",
     info: "bg-brand-dim text-brand-ink",
@@ -150,4 +152,18 @@ export function withParams(path: string, current: Record<string, string>, change
   for (const [k, v] of Object.entries({ ...current, ...changes })) if (v) p.set(k, v);
   const qs = p.toString();
   return qs ? `${path}?${qs}` : path;
+}
+
+/** Severity badge for an average overall rating (uses lib/dashboard/severity.ts). */
+export function RatingSeverity({ overall, responses }: { overall: number | string | null | undefined; responses: number }) {
+  const band = ratingBand(overall, responses);
+  if (band === "none") return null;
+  const info = RATING_BAND_INFO[band];
+  return <Badge tone={info.tone}>{info.label}</Badge>;
+}
+
+/** Severity badge for a response rate. "Low Response" keeps the brief's wording below 50%. */
+export function RateSeverity({ rate }: { rate: number | string | null | undefined }) {
+  const info = RATE_BAND_INFO[rateBand(rate)];
+  return <Badge tone={info.tone}>{info.label}</Badge>;
 }
