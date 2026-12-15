@@ -123,7 +123,7 @@ learner comments never leave Supabase.
 
 Deploy: Supabase → Edge Functions → Deploy a new function → name `tag-comments` → paste
 `supabase/functions/tag-comments/index.ts` → Deploy. Backfill: Test with body
-`{"mode":"backfill"}`, repeating until `"status": "done"`.
+`{"mode":"backfill"}` using the **secret** key, repeating until `"status": "done"`. In the function's Settings, keep "Verify JWT with legacy secret" **off**; the function checks for the secret key itself.
 
 ### Known limits
 - gte-small is trained on English; mixed-language comments may land in **Other** (still shown in full).

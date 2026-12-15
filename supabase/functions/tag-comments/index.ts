@@ -8,14 +8,19 @@
 //   { "mode": "backfill" }              tag every comment that has no theme yet
 //   { "response_ids": [123, 124] }      tag specific responses (used after a portal submission)
 //
+// Access: only callers using the project's SECRET key (our server, or the
+// dashboard's Test button set to the secret key) are allowed. Publishable-key
+// or anonymous calls are refused. Keep "Verify JWT with legacy secret" OFF.
+//
 // The function only ADDS missing tags and returns counts. It never returns
 // comment text or personal data, and never deletes anything.
 // To re-tag everything: run `delete from comment_themes;` in SQL, then backfill.
 // =====================================================================
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { withSupabase } from "jsr:@supabase/server@^1";
 import postgres from "npm:postgres@3.4.5";
 
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { prepare: false, max: 1 });
-// @ts-ignore Supabase global is provided by the Edge Runtime
 const model = new Supabase.ai.Session("gte-small");
 
 // Keep each call short: at most this many new embeddings per request.
@@ -46,7 +51,7 @@ function json(body: unknown, status = 200) {
   });
 }
 
-Deno.serve(async (req) => {
+async function handle(req: Request): Promise<Response> {
   try {
     if (req.method !== "POST") return json({ error: "Use POST with a JSON body." }, 405);
     const body = await req.json().catch(() => ({}));
@@ -153,4 +158,13 @@ Deno.serve(async (req) => {
   } catch (e) {
     return json({ error: e instanceof Error ? e.message : String(e) }, 500);
   }
-});
+}
+
+export default {
+  fetch: withSupabase({ auth: ["publishable", "secret"] }, async (req: Request, ctx: { authMode: string }) => {
+    if (ctx.authMode !== "secret") {
+      return json({ error: "Not allowed. This function only accepts the project's secret key." }, 403);
+    }
+    return handle(req);
+  }),
+};
