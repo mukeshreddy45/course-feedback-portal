@@ -6,6 +6,29 @@ course, batch, module and trainer is doing. Built for the Techademy take-home as
 **Stack:** Next.js (App Router) · React · TypeScript · Tailwind CSS · Supabase (PostgreSQL) ·
 Python (pandas, openpyxl) for data cleaning · Recharts · Vercel. Free plans only.
 
+## For reviewers
+
+| What | Link |
+|---|---|
+| Live portal (learner feedback form) | https://course-feedback-portal-rho.vercel.app |
+| Team dashboards (staff login) | https://course-feedback-portal-rho.vercel.app/dashboard |
+| Database view: clean, rejected and duplicate rows | https://course-feedback-portal-rho.vercel.app/data |
+| Data health: row counts, last import, access check | https://course-feedback-portal-rho.vercel.app/status |
+| Source code | https://github.com/mukeshreddy45/course-feedback-portal |
+
+The team pages need a staff login, which is shared separately (never in this repo).
+To try the form, use any registered sample email from the workbook; an unknown email
+shows "This email is not registered."
+
+**Checked on the live site (16 Dec 2026):** feedback saves and locks the module, new comments
+get AI themes within seconds, the Overview count updates live without a refresh, the form
+works on a phone, staff-only pages refuse anyone not on the staff list, and the data
+reconciles exactly: 473 workbook rows = 449 clean + 15 rejected + 9 duplicates.
+
+**Next (planned add-on, not merged):** an LMS / enrolment integration, so new learners and
+programme changes (modules, trainers, order, dates) flow in automatically through a private
+API. It is on the `addon-learner-sync` branch.
+
 ## Build progress
 
 | Stage | What | Status |
@@ -17,7 +40,8 @@ Python (pandas, openpyxl) for data cleaning · Recharts · Vercel. Free plans on
 | 4 | Comment themes (`supabase/functions/tag-comments`, built-in gte-small) | ✅ |
 | 5 | Learner feedback form (`/` and `/feedback`) | ✅ |
 | 6 | Team login and 6 dashboards (`/dashboard/*`), `/data` | ✅ |
-| 7–8 | Testing, docs, final deploy | ⏳ |
+| 7 | Bug sweep, security and privilege audit, fixes (`006_fixes.sql`) | ✅ |
+| 8 | Final checks on the live site, docs, hand-over | ✅ |
 
 ## Run locally
 
