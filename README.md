@@ -43,6 +43,9 @@ Run the files in `supabase/migrations/` in order in the Supabase SQL Editor:
    (public: nothing · staff: read all + record actions · server: full)
 3. `003_views.sql`: `feedback_enriched` (every clean response joined to learner, batch,
    course, module, trainer) and `table_counts`
+4. `004_comment_themes.sql`: comment themes (Stage 4)
+5. `005_dashboards.sql`: dashboard functions (Stage 6)
+6. `006_fixes.sql`: fixes found in testing (staff read access to `theme_examples`)
 
 `/status` shows live row counts and checks that the public key cannot read any data.
 
@@ -186,3 +189,15 @@ Calculations are SQL functions (`supabase/migrations/005_dashboards.sql`) on the
 **Assumptions:** weeks start Monday (IST). The rejected count is not filtered (most rejected rows
 have no valid batch or trainer). The date filter does not apply to Pending (pending = never submitted).
 A batch's response rate is the average of its module response rates.
+
+## Testing and review (Stage 7)
+
+- All six SQL files run cleanly, in order, on an empty database.
+- Access audit of every table, view and function: RLS on all 17 tables; the public can read
+  nothing; staff can read everything the website uses; staff can only write `action_items`.
+- Every website query replayed as staff (real numbers), logged-in non-staff (0 rows) and
+  public (denied).
+- The secret key and the tagging token are used only in server code.
+- The public endpoints (email lookup, submit) are rate-limited per device to slow down email guessing.
+- Re-running the import with learners added outside the workbook is reported as
+  "+N added outside the workbook" instead of a failure.

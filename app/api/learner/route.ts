@@ -3,10 +3,14 @@
 import { NextResponse } from "next/server";
 import { lookupSchema } from "@/lib/feedback/schema";
 import { getLearnerView } from "@/lib/feedback/data";
+import { clientKey, tooManyRequests } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
+  if (tooManyRequests(clientKey(req, "lookup"), 20, 10 * 60 * 1000)) {
+    return NextResponse.json({ error: "Too many attempts. Please try again in a few minutes." }, { status: 429 });
+  }
   const body = await req.json().catch(() => null);
   const parsed = lookupSchema.safeParse(body);
   if (!parsed.success) {
