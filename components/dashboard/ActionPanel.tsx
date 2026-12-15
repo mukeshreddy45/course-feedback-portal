@@ -63,7 +63,8 @@ export default function ActionPanel({
     );
     setBusy(false);
     if (dbError) {
-      setError(`Could not save: ${dbError.message}`);
+      console.error("Action save failed:", dbError.message);
+      setError("Could not save right now. Your note is still here; please try again.");
       return;
     }
     setEditing(false);

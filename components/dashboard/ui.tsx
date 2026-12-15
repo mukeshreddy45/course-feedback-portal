@@ -103,10 +103,13 @@ export function Empty({ title, children }: { title: string; children?: React.Rea
   );
 }
 
+// The real database message goes to the server log only (it can name tables or columns);
+// the person on the page gets a plain, friendly message.
 export function ErrorBox({ message }: { message: string }) {
+  console.error("Dashboard query failed:", message);
   return (
     <div role="alert" className="rounded-[20px] border border-danger/40 bg-danger/10 p-4 text-sm text-danger">
-      Could not load this view: {message}
+      This view could not load its data right now. Please refresh the page in a moment.
     </div>
   );
 }

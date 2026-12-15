@@ -205,12 +205,13 @@ apply to every chart and table.
 | `/dashboard/attention` | Batch-modules with average overall below 3, with comments and **Action taken** + note (saved, with history) |
 | `/data` | Read-only clean responses, rejected records (original values + reasons) and removed duplicates |
 
-**Live updates:** every team page (all six dashboards, `/data` and `/status`) refreshes itself within
-about a second when new feedback is submitted (Supabase Realtime). The **Live** badge at the top
+**Live updates:** every team page (all six dashboards, `/data` and `/status`) refreshes itself about
+2 seconds after new feedback is submitted (Supabase Realtime; a burst of submissions causes one refresh). The **Live** badge at the top
 shows the connection; if it drops, the badge says so and a normal refresh shows the latest data.
 
 **Page states:** a loading skeleton while numbers load, empty states when a filter matches nothing,
-a friendly error page with **Try again** if the database cannot be reached, a "Saved" confirmation
+a friendly error page with **Try again** if the database cannot be reached (technical details go to
+the server log only, never to the screen), a "Saved" confirmation
 for action notes, and a custom "page not found".
 
 **Filters:** course, batch, trainer and date range on every dashboard, kept in the address bar.
