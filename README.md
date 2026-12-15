@@ -15,7 +15,7 @@ Python (pandas, openpyxl) for data cleaning · Recharts · Vercel. Free plans on
 | 2 | Database tables and access rules (`supabase/migrations`, `/status`) | ✅ |
 | 3 | Import and cleaning (`scripts/`, Python) | ✅ |
 | 4 | Comment themes (`supabase/functions/tag-comments`, built-in gte-small) | ✅ |
-| 5 | Learner feedback form (`/feedback`) | ⏳ |
+| 5 | Learner feedback form (`/` and `/feedback`) | ✅ |
 | 6 | Team login and 6 dashboards (`/dashboard/*`), `/data` | ⏳ |
 | 7–8 | Testing, docs, final deploy | ⏳ |
 
@@ -133,3 +133,23 @@ secret (`TAG_COMMENTS_TOKEN`) and in Vercel (server only). Keep "Verify JWT with
 - gte-small is trained on English; mixed-language comments may land in **Other** (still shown in full).
 - Themes describe what a comment is *about*. Whether it's praise or a problem comes from the
   box it was typed in.
+
+## Learner feedback form (Stage 5)
+
+`/` (and `/feedback`) opens straight on the form; there is no team link for learners.
+
+1. The learner enters their registered email. `/api/learner` (server) cleans it with the same rule
+   as the import and returns only name, batch, course and the batch's modules with their trainers.
+   An unknown email gets exactly *"This email is not registered."*
+2. The dropdown lists only that batch's modules. Rated ones show **Submitted** and cannot be picked.
+   Choosing a module shows its trainer. `?module=React` pre-selects a module (for reminder links).
+3. Four 1–5 star ratings (keyboard and screen-reader friendly, named levels) and two optional comments
+   with quick-tap phrases from common past feedback.
+4. `/api/feedback` re-checks everything on the server (Zod rules shared with the browser), confirms
+   the module belongs to the learner's batch, and saves to `feedback_responses` (`source = portal`).
+   Duplicates are stopped three times: the locked dropdown, the server check, and the database's
+   unique rule. After replying, the server asks `tag-comments` to tag the new comments.
+5. A thank-you screen offers the next unrated module. "Finish" clears the form for the next person.
+
+**Privacy:** the browser never talks to the database and never receives phone numbers or other
+learners' data. Nothing is saved on the device.
