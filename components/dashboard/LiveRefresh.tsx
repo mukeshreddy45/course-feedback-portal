@@ -1,29 +1,37 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 
-// Listens for new feedback (Supabase Realtime) and refreshes the page's numbers
-// within about a second, without anyone clicking refresh.
+// Listens for new feedback (Supabase Realtime) and refreshes whichever team page is open
+// (all six dashboards, /data, /status) about 2 seconds after new feedback arrives, without anyone clicking refresh.
+// Rendered once in the team layout, so there is a single connection.
 export default function LiveRefresh() {
   const router = useRouter();
   const [status, setStatus] = useState<"connecting" | "live" | "offline">("connecting");
   const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
 
+  // Several submissions within 2 seconds lead to ONE refresh, not one per submission.
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   useEffect(() => {
     const sb = supabaseBrowser();
     const channel = sb
-      .channel("overview-feedback")
+      .channel("team-feedback")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "feedback_responses" }, () => {
-        setLastUpdate(new Date());
-        router.refresh();
+        if (timer.current) clearTimeout(timer.current);
+        timer.current = setTimeout(() => {
+          setLastUpdate(new Date());
+          router.refresh();
+        }, 2000);
       })
       .subscribe((s: string) => {
         if (s === "SUBSCRIBED") setStatus("live");
         else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT" || s === "CLOSED") setStatus("offline");
       });
     return () => {
+      if (timer.current) clearTimeout(timer.current);
       sb.removeChannel(channel);
     };
   }, [router]);

@@ -6,6 +6,29 @@ course, batch, module and trainer is doing. Built for the Techademy take-home as
 **Stack:** Next.js (App Router) · React · TypeScript · Tailwind CSS · Supabase (PostgreSQL) ·
 Python (pandas, openpyxl) for data cleaning · Recharts · Vercel. Free plans only.
 
+## For reviewers
+
+| What | Link |
+|---|---|
+| Live portal (learner feedback form) | https://course-feedback-portal-rho.vercel.app |
+| Team dashboards (staff login) | https://course-feedback-portal-rho.vercel.app/dashboard |
+| Database view: clean, rejected and duplicate rows | https://course-feedback-portal-rho.vercel.app/data |
+| Data health: row counts, last import, access check | https://course-feedback-portal-rho.vercel.app/status |
+| Source code | https://github.com/mukeshreddy45/course-feedback-portal |
+
+The team pages need a staff login, which is shared separately (never in this repo).
+To try the form, use any registered sample email from the workbook; an unknown email
+shows "This email is not registered."
+
+**Checked on the live site (16 Dec 2026):** feedback saves and locks the module, new comments
+get AI themes within seconds, the dashboards update live without a refresh, the form
+works on a phone, staff-only pages refuse anyone not on the staff list, and the data
+reconciles exactly: 473 workbook rows = 449 clean + 15 rejected + 9 duplicates.
+
+**Next (planned add-on, not merged):** an LMS / enrolment integration, so new learners and
+programme changes (modules, trainers, order, dates) flow in automatically through a private
+API. It is on the `addon-learner-sync` branch.
+
 ## Build progress
 
 | Stage | What | Status |
@@ -17,7 +40,8 @@ Python (pandas, openpyxl) for data cleaning · Recharts · Vercel. Free plans on
 | 4 | Comment themes (`supabase/functions/tag-comments`, built-in gte-small) | ✅ |
 | 5 | Learner feedback form (`/` and `/feedback`) | ✅ |
 | 6 | Team login and 6 dashboards (`/dashboard/*`), `/data` | ✅ |
-| 7–8 | Testing, docs, final deploy | ⏳ |
+| 7 | Bug sweep, security and privilege audit, fixes (`006_fixes.sql`) | ✅ |
+| 8 | Final checks on the live site, docs, hand-over | ✅ |
 
 ## Run locally
 
@@ -173,13 +197,22 @@ apply to every chart and table.
 
 | Page | What it shows |
 |---|---|
-| `/dashboard` | Responses, average Teaching / Content / Pace / Overall, rejected records, week-by-week average overall. Updates live (Supabase Realtime) |
+| `/dashboard` | Responses, average Teaching / Content / Pace / Overall, rejected records, week-by-week average overall |
 | `/dashboard/batches` | Averages per batch; response rate per batch-module (unique learners who responded ÷ learners in batch × 100), **Low Response** below 50% |
 | `/dashboard/pending` | Choose batch + module → learners who have not responded (name, email, phone, batch, module, status) + copy reminder message |
 | `/dashboard/modules` | One module across every batch: trainer, 4 averages, responses, and the gap between batches |
 | `/dashboard/trainers` | One trainer: averages, weekly trend, by batch, by module, all comments |
 | `/dashboard/attention` | Batch-modules with average overall below 3, with comments and **Action taken** + note (saved, with history) |
 | `/data` | Read-only clean responses, rejected records (original values + reasons) and removed duplicates |
+
+**Live updates:** every team page (all six dashboards, `/data` and `/status`) refreshes itself about
+2 seconds after new feedback is submitted (Supabase Realtime; a burst of submissions causes one refresh). The **Live** badge at the top
+shows the connection; if it drops, the badge says so and a normal refresh shows the latest data.
+
+**Page states:** a loading skeleton while numbers load, empty states when a filter matches nothing,
+a friendly error page with **Try again** if the database cannot be reached (technical details go to
+the server log only, never to the screen), a "Saved" confirmation
+for action notes, and a custom "page not found".
 
 **Filters:** course, batch, trainer and date range on every dashboard, kept in the address bar.
 Calculations are SQL functions (`supabase/migrations/005_dashboards.sql`) on the clean data.
@@ -201,3 +234,53 @@ A batch's response rate is the average of its module response rates.
 - The public endpoints (email lookup, submit) are rate-limited per device to slow down email guessing.
 - Re-running the import with learners added outside the workbook is reported as
   "+N added outside the workbook" instead of a failure.
+
+### Test checklist (assignment Phase 6)
+
+| Test | Result |
+|---|---|
+| Registered and unregistered emails | Registered email shows name, batch and course; `guest123@example.com` shows *"This email is not registered."* (live site) |
+| Learners in different batches, correct module lists | Each learner sees only their batch's modules; the server and the database (composite key) both refuse a module from another batch |
+| Correct trainer assignments | React shows Neha Kapoor for FS-OCT26 and Rahul Sharma for FS-NOV26, matching Batch_Modules |
+| Previously submitted feedback | The module shows **Submitted** and cannot be picked; a forced re-send gets *"You have already submitted feedback for this module."* |
+| Duplicate submissions | Blocked by the dropdown, the server and the database's unique rule; the workbook's 9 older copies were removed, latest kept |
+| Valid and invalid ratings | Only whole stars 1–5 are accepted (browser, server and database check); the workbook's 2 missing and 2 out-of-range ratings are in Rejected |
+| Dashboard calculations | Overview: 449 responses, Teaching 3.74, Content 3.57, Pace 3.39, Overall 3.59, 15 rejected: matches SQL run directly on the clean table |
+| Response rates | All three DM-NOV26 modules below 50% (24.1%, 27.6%, 31.0%) and flagged **Low Response** |
+| Pending lists | DS-NOV26 · Machine Learning: 12 of 34 learners pending, with phone numbers visible to staff only |
+| Trainer comparisons | Sameer Khan: overall 2.72 over 36 responses; React FS-OCT26 2.40 vs FS-NOV26 3.63 on the module page |
+| Needs Attention | React FS-OCT26 (2.40), ML Fundamentals AI-NOV26 (2.71), Machine Learning DS-NOV26 (2.73) |
+| Action Taken updates | Mark, edit note, reopen and no-note cases saved; every change logged in `action_item_history`; non-staff blocked |
+| Rejected record counts | 15 rejected with original values and reasons; 473 = 449 clean + 15 rejected + 9 duplicates |
+| Mobile responsiveness | Form and dashboards checked on a phone (live site) |
+| Access restrictions | Public sees nothing; logged-in non-staff see nothing; staff can only write action notes (audit above) |
+| New submissions reach the dashboards | Live test: Overview went from 449 to 450 within seconds of a phone submission, no refresh (test rows deleted afterwards) |
+
+## Deploy from scratch
+
+Free plans only; no card needed anywhere.
+
+1. **Supabase project:** create a project (region Mumbai, `ap-south-1`). In Data API settings,
+   leave "Grant API access to new tables automatically" **unticked** (the SQL files grant exactly
+   what is needed). In Authentication, turn **off** "Allow new users to sign up".
+2. **Database:** run `supabase/migrations/001` to `006` in order in the SQL Editor (see Database above).
+3. **Comment themes:** deploy the `tag-comments` Edge Function and add its `TAG_COMMENTS_TOKEN`
+   secret (see Comment themes above).
+4. **Import the workbook (Python 3.9+):**
+   ```bash
+   pip install -r scripts/requirements.txt
+   cp .env.example .env.local        # fill in URL, SUPABASE_SECRET_KEY and TAG_COMMENTS_TOKEN
+   python scripts/import_workbook.py # cleans, loads and verifies (stops on any mismatch)
+   python scripts/run_backfill.py    # tags the historical comments
+   ```
+5. **Vercel:** Add New → Project → import this GitHub repository (framework: Next.js, no other
+   settings). Before the first deploy add the environment variables from `.env.example`:
+   `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` as plain values,
+   `SUPABASE_SECRET_KEY` and `TAG_COMMENTS_TOKEN` as **Sensitive**, all for Production and Preview.
+   Optional: Settings → Functions → region Mumbai (`bom1`), close to the database. Deploy.
+6. **Team logins:** create each employee in Supabase → Authentication → Users (Auto Confirm),
+   then add them to `staff` (see Team dashboards above).
+7. **Check:** open `/status` (row counts, last import, public access blocked), then submit one
+   test feedback and watch it appear on `/dashboard`.
+
+Every push to `main` deploys automatically; other branches get a private preview link.
