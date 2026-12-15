@@ -16,7 +16,7 @@ Python (pandas, openpyxl) for data cleaning · Recharts · Vercel. Free plans on
 | 3 | Import and cleaning (`scripts/`, Python) | ✅ |
 | 4 | Comment themes (`supabase/functions/tag-comments`, built-in gte-small) | ✅ |
 | 5 | Learner feedback form (`/` and `/feedback`) | ✅ |
-| 6 | Team login and 6 dashboards (`/dashboard/*`), `/data` | ⏳ |
+| 6 | Team login and 6 dashboards (`/dashboard/*`), `/data` | ✅ |
 | 7–8 | Testing, docs, final deploy | ⏳ |
 
 ## Run locally
@@ -153,3 +153,34 @@ secret (`TAG_COMMENTS_TOKEN`) and in Vercel (server only). Keep "Verify JWT with
 
 **Privacy:** the browser never talks to the database and never receives phone numbers or other
 learners' data. Nothing is saved on the device.
+
+## Team dashboards (Stage 6)
+
+**Sign in:** `/login` (Supabase Auth, email + password). Public sign-up is off. An account
+only sees data if it is on the `staff` list:
+
+```sql
+-- after creating the user in Supabase → Authentication → Users (Auto Confirm)
+insert into staff (user_id, full_name) values ('<user uid>', 'Name');
+```
+
+`middleware.ts` sends anyone who is not signed in from `/dashboard/*`, `/data` and `/status`
+to `/login`. The pages query the database **as the signed-in employee**, so the access rules
+apply to every chart and table.
+
+| Page | What it shows |
+|---|---|
+| `/dashboard` | Responses, average Teaching / Content / Pace / Overall, rejected records, week-by-week average overall. Updates live (Supabase Realtime) |
+| `/dashboard/batches` | Averages per batch; response rate per batch-module (unique learners who responded ÷ learners in batch × 100), **Low Response** below 50% |
+| `/dashboard/pending` | Choose batch + module → learners who have not responded (name, email, phone, batch, module, status) + copy reminder message |
+| `/dashboard/modules` | One module across every batch: trainer, 4 averages, responses, and the gap between batches |
+| `/dashboard/trainers` | One trainer: averages, weekly trend, by batch, by module, all comments |
+| `/dashboard/attention` | Batch-modules with average overall below 3, with comments and **Action taken** + note (saved, with history) |
+| `/data` | Read-only clean responses, rejected records (original values + reasons) and removed duplicates |
+
+**Filters:** course, batch, trainer and date range on every dashboard, kept in the address bar.
+Calculations are SQL functions (`supabase/migrations/005_dashboards.sql`) on the clean data.
+
+**Assumptions:** weeks start Monday (IST). The rejected count is not filtered (most rejected rows
+have no valid batch or trainer). The date filter does not apply to Pending (pending = never submitted).
+A batch's response rate is the average of its module response rates.

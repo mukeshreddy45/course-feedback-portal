@@ -1,0 +1,51 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { supabaseBrowser } from "@/lib/supabase/browser";
+
+// Listens for new feedback (Supabase Realtime) and refreshes the page's numbers
+// within about a second, without anyone clicking refresh.
+export default function LiveRefresh() {
+  const router = useRouter();
+  const [status, setStatus] = useState<"connecting" | "live" | "offline">("connecting");
+  const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
+
+  useEffect(() => {
+    const sb = supabaseBrowser();
+    const channel = sb
+      .channel("overview-feedback")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "feedback_responses" }, () => {
+        setLastUpdate(new Date());
+        router.refresh();
+      })
+      .subscribe((s: string) => {
+        if (s === "SUBSCRIBED") setStatus("live");
+        else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT" || s === "CLOSED") setStatus("offline");
+      });
+    return () => {
+      sb.removeChannel(channel);
+    };
+  }, [router]);
+
+  const label =
+    status === "live"
+      ? lastUpdate
+        ? `Live · updated ${lastUpdate.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`
+        : "Live"
+      : status === "connecting"
+        ? "Connecting…"
+        : "Live updates paused · refresh to update";
+
+  return (
+    <span
+      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] ${
+        status === "live" ? "border-ok/40 text-ok" : "border-line text-subtle"
+      }`}
+      aria-live="polite"
+    >
+      <span className={`h-2 w-2 rounded-full ${status === "live" ? "animate-pulse bg-ok" : "bg-subtle"}`} aria-hidden="true" />
+      {label}
+    </span>
+  );
+}
