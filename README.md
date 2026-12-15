@@ -224,6 +224,10 @@ Calculations are SQL functions (`supabase/migrations/005_dashboards.sql`) on the
 **Assumptions:** weeks start Monday (IST). The rejected count is not filtered (most rejected rows
 have no valid batch or trainer). The date filter does not apply to Pending (pending = never submitted).
 A batch's response rate is the average of its module response rates.
+The Programme health bands add our own cut-offs on top of the brief's two (overall below 3.0,
+response rate below 50%): Critical below 2.5 or below 30%, Good from 3.5 or from 75%, and
+fewer than 5 responses counted as Low sample. They are a team aid, not part of the brief, and
+can be changed in `lib/dashboard/severity.ts`.
 
 ## Testing and review (Stage 7)
 
@@ -237,10 +241,12 @@ A batch's response rate is the average of its module response rates.
 - Re-running the import with learners added outside the workbook is reported as
   "+N added outside the workbook" instead of a failure.
 
-### Programme health (severity bands)
+### Programme health (beyond the brief)
 
 The Overview has a **Programme health** panel, and Batch comparison has a **Health per batch-module**
-table. Every batch-module is sorted into a band for its average overall rating and for its response rate:
+table. This is an addition to the assignment: it builds on the brief's two thresholds without
+changing them. Every batch-module is sorted into a band for its average overall rating and for its
+response rate:
 
 | Band | Overall rating | Response rate |
 |---|---|---|
