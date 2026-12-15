@@ -181,6 +181,8 @@ apply to every chart and table.
 **Filters:** course, batch, trainer and date range on every dashboard, kept in the address bar.
 Calculations are SQL functions (`supabase/migrations/005_dashboards.sql`) on the clean data.
 
+**Operations note:** re-running the workbook import replaces historical rows, which also removes their comment themes. Run `python scripts\\run_backfill.py` afterwards to re-tag them. Portal submissions and their themes are untouched.
+
 **Assumptions:** weeks start Monday (IST). The rejected count is not filtered (most rejected rows
 have no valid batch or trainer). The date filter does not apply to Pending (pending = never submitted).
 A batch's response rate is the average of its module response rates.

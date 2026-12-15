@@ -101,6 +101,11 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
         </form>
       </div>
 
+      {tab === "clean" && (n.get("feedback_responses") ?? 0) > ((clean.data ?? []) as unknown[]).length && (
+        <p className="text-xs text-warn">
+          Showing the latest {((clean.data ?? []) as unknown[]).length} of {n.get("feedback_responses")} responses. Use the search box or Supabase for older rows.
+        </p>
+      )}
       {tab === "clean" && (
         <TableWrap>
           <thead>

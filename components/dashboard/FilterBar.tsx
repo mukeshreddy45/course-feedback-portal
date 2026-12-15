@@ -36,6 +36,11 @@ export default function FilterBar({
     if (changes.course !== undefined) {
       if (next.batch && !options.batches.some((b) => b.code === next.batch && (!next.course || b.course === next.course))) delete next.batch;
     }
+    if (!hideTrainer && (changes.course !== undefined || changes.batch !== undefined) && next.trainer) {
+      const t = options.trainers.find((x) => String(x.id) === next.trainer);
+      const fits = t && (!next.course || t.courses.includes(next.course)) && (!next.batch || t.batches.includes(next.batch));
+      if (!fits) delete next.trainer;
+    }
     const params = new URLSearchParams();
     for (const [k, v] of Object.entries(next)) if (v) params.set(k, v);
     const qs = params.toString();

@@ -30,10 +30,6 @@ export default function ActionPanel({
   const [error, setError] = useState<string | null>(null);
 
   async function save(nextStatus: "action_taken" | "open") {
-    if (nextStatus === "action_taken" && text.trim() === "") {
-      setError("Add a short note about what was done.");
-      return;
-    }
     setBusy(true);
     setError(null);
     const sb = supabaseBrowser();
@@ -95,7 +91,7 @@ export default function ActionPanel({
   return (
     <div className="rounded-2xl border border-line bg-surface-2/60 p-3">
       <label className="block">
-        <span className="micro">What was done?</span>
+        <span className="micro">What was done? (optional note)</span>
         <textarea
           rows={2}
           maxLength={2000}

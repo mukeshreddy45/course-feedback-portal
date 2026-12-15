@@ -50,7 +50,7 @@ export default async function PendingPage({ searchParams }: { searchParams: Prom
       <FilterBar options={options} current={current} hideDates />
 
       <Card title="Choose batch and module">
-        <BatchModulePicker current={current} options={choices} selected={selected?.id ?? null} />
+        <BatchModulePicker key={selected?.id ?? "none"} current={current} options={choices} selected={selected?.id ?? null} />
         <p className="mt-2 text-xs text-subtle">The date filter does not apply here: pending means never submitted.</p>
       </Card>
 
