@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 
-// Listens for new feedback (Supabase Realtime) and refreshes the page's numbers
-// within about a second, without anyone clicking refresh.
+// Listens for new feedback (Supabase Realtime) and refreshes whichever team page is open
+// (all six dashboards, /data, /status) within about a second, without anyone clicking refresh.
+// Rendered once in the team layout, so there is a single connection.
 export default function LiveRefresh() {
   const router = useRouter();
   const [status, setStatus] = useState<"connecting" | "live" | "offline">("connecting");
@@ -14,7 +15,7 @@ export default function LiveRefresh() {
   useEffect(() => {
     const sb = supabaseBrowser();
     const channel = sb
-      .channel("overview-feedback")
+      .channel("team-feedback")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "feedback_responses" }, () => {
         setLastUpdate(new Date());
         router.refresh();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 
@@ -28,6 +28,14 @@ export default function ActionPanel({
   const [text, setText] = useState(note ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState<string | null>(null);
+
+  // Hide the "Saved" message after a few seconds.
+  useEffect(() => {
+    if (!saved) return;
+    const t = setTimeout(() => setSaved(null), 4000);
+    return () => clearTimeout(t);
+  }, [saved]);
 
   async function save(nextStatus: "action_taken" | "open") {
     setBusy(true);
@@ -59,6 +67,7 @@ export default function ActionPanel({
       return;
     }
     setEditing(false);
+    setSaved(nextStatus === "action_taken" ? "Saved. Action taken is recorded." : "Reopened. It is back on the open list.");
     router.refresh();
   }
 
@@ -84,6 +93,7 @@ export default function ActionPanel({
           </button>
         </div>
         {error && <p className="mt-2 text-xs text-danger">{error}</p>}
+        {saved && <p role="status" className="mt-2 text-xs font-medium text-ok">✓ {saved}</p>}
       </div>
     );
   }
@@ -102,6 +112,7 @@ export default function ActionPanel({
         />
       </label>
       {error && <p className="mt-1 text-xs text-danger">{error}</p>}
+      {saved && <p role="status" className="mt-1 text-xs font-medium text-ok">✓ {saved}</p>}
       <div className="mt-2 flex gap-2">
         <button
           type="button"

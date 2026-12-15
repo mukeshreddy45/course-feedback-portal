@@ -9,6 +9,7 @@ import { EchoWordmark } from "@/components/EchoMark";
 import ThemeToggle from "@/components/ThemeToggle";
 import TeamNav from "@/components/dashboard/TeamNav";
 import SignOutButton from "@/components/auth/SignOutButton";
+import LiveRefresh from "@/components/dashboard/LiveRefresh";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -66,7 +67,13 @@ export default async function TeamLayout({ children }: { children: React.ReactNo
           </div>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 pb-10">{children}</main>
+      <main className="min-w-0 flex-1 pb-10">
+        {/* One live listener for every team page: new feedback refreshes the page you are on. */}
+        <div className="mb-3 flex justify-end">
+          <LiveRefresh />
+        </div>
+        {children}
+      </main>
       <div className="flex items-center justify-between border-t border-line pt-3 text-xs text-subtle lg:hidden">
         <span className="truncate">{name}</span>
         <SignOutButton />

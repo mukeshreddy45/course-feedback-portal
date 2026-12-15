@@ -4,7 +4,6 @@ import type { Metadata } from "next";
 import { supabaseSession } from "@/lib/supabase/session";
 import { describeFilters, flatParams, loadFilterOptions, parseFilters, rpcArgs, type SearchParams } from "@/lib/dashboard/filters";
 import FilterBar from "@/components/dashboard/FilterBar";
-import LiveRefresh from "@/components/dashboard/LiveRefresh";
 import { WeeklyChart } from "@/components/dashboard/charts";
 import { Card, Empty, ErrorBox, Kpi, PageHeader, fmt, ratingTone } from "@/components/dashboard/ui";
 
@@ -31,7 +30,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title="Feedback" accent="overview" description={describeFilters(filters, options)} right={<LiveRefresh />} />
+      <PageHeader title="Feedback" accent="overview" description={describeFilters(filters, options)} />
       <FilterBar options={options} current={flatParams(sp)} />
 
       {res.error && <ErrorBox message={res.error.message} />}
