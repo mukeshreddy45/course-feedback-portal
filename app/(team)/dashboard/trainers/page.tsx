@@ -7,7 +7,7 @@ import { flatParams, loadFilterOptions, parseFilters, rpcArgs, type SearchParams
 import FilterBar from "@/components/dashboard/FilterBar";
 import { ParamPicker } from "@/components/dashboard/Pickers";
 import { TrendChart } from "@/components/dashboard/charts";
-import { Card, Empty, ErrorBox, Kpi, PageHeader, Rating, SmallSample, TableWrap, Td, Th, fmt, ratingTone } from "@/components/dashboard/ui";
+import { Card, Empty, ErrorBox, Kpi, PageHeader, Rating, SmallSample, TableWrap, Td, Th, fmt, ratingTone, RatingSeverity } from "@/components/dashboard/ui";
 
 export const metadata: Metadata = { title: "Trainer profile · Echo" };
 
@@ -118,7 +118,10 @@ function Breakdown({ title, rows }: { title: string; rows: (Agg & { key: string;
               <Td right><Rating value={r.teaching} /></Td>
               <Td right><Rating value={r.content} /></Td>
               <Td right><Rating value={r.pace} /></Td>
-              <Td right><Rating value={r.overall} /></Td>
+              <Td right>
+                <Rating value={r.overall} />
+                <span className="mt-1 block"><RatingSeverity overall={r.overall} responses={r.responses} /></span>
+              </Td>
               <Td right mono>{r.responses}<SmallSample n={r.responses} /></Td>
             </tr>
           ))}

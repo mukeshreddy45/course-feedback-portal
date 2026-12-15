@@ -1,10 +1,13 @@
 // Dashboard 1: Overview. Totals, the four average ratings, rejected records
-// and the week-by-week average overall rating. Updates live when new feedback arrives.
+// and the week-by-week average overall rating, plus the Programme health panel
+// (severity bands). Updates live when new feedback arrives.
 import type { Metadata } from "next";
 import { supabaseSession } from "@/lib/supabase/session";
 import { describeFilters, flatParams, loadFilterOptions, parseFilters, rpcArgs, type SearchParams } from "@/lib/dashboard/filters";
 import FilterBar from "@/components/dashboard/FilterBar";
 import { WeeklyChart } from "@/components/dashboard/charts";
+import HealthPanel from "@/components/dashboard/HealthPanel";
+import type { HealthRow } from "@/lib/dashboard/severity";
 import { Card, Empty, ErrorBox, Kpi, PageHeader, fmt, ratingTone } from "@/components/dashboard/ui";
 
 export const metadata: Metadata = { title: "Overview · Echo" };
@@ -25,13 +28,19 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const filters = parseFilters(sp);
   const sb = await supabaseSession();
-  const [options, res] = await Promise.all([loadFilterOptions(sb), sb.rpc("dash_overview", rpcArgs(filters))]);
+  const [options, res, healthRes] = await Promise.all([
+    loadFilterOptions(sb),
+    sb.rpc("dash_overview", rpcArgs(filters)),
+    sb.rpc("dash_health", rpcArgs(filters)),
+  ]);
   const o = res.data as Overview | null;
+  const health = (healthRes.data ?? []) as HealthRow[];
+  const current = flatParams(sp);
 
   return (
     <div className="flex flex-col gap-5">
       <PageHeader title="Feedback" accent="overview" description={describeFilters(filters, options)} />
-      <FilterBar options={options} current={flatParams(sp)} />
+      <FilterBar options={options} current={current} />
 
       {res.error && <ErrorBox message={res.error.message} />}
       {o && (
@@ -44,6 +53,8 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
             <Kpi label="Overall" value={fmt(o.overall)} tone={ratingTone(o.overall)} hint="avg of 5" />
             <Kpi label="Rejected records" value={String(o.rejected)} hint="all data · not filtered" />
           </div>
+
+          {healthRes.error ? <ErrorBox message={healthRes.error.message} /> : <HealthPanel rows={health} current={current} />}
 
           <Card title="Week-by-week average overall rating" right={<span className="text-xs text-subtle">Weeks start Monday (IST)</span>}>
             {o.weekly.length ? <WeeklyChart data={o.weekly} /> : <Empty title="No responses for these filters" />}
