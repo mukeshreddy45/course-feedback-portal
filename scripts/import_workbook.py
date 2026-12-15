@@ -396,13 +396,22 @@ def verify(db, ref: dict, result: dict) -> None:
         ("rejected_responses", "rejected_id", ()): s["rejected"],
         ("feedback_responses", "response_id", (("source", "historical"),)): s["accepted"],
     }
+    # Reference tables must contain at least everything in the workbook. Rows added
+    # outside it (by the team, or by the enrolment sync) are fine and just reported.
+    reference = {"batches", "learners", "trainers", "modules", "batch_modules"}
     problems = []
     for (table, column, filters), want in expected.items():
         got = count(db, table, column, **dict(filters))
         label = table + (" (historical)" if filters else "")
-        info(f"{label:<32} {got:>4}  {'OK' if got == want else 'expected ' + str(want)}")
-        if got != want:
-            problems.append(f"{label}: {got} (expected {want})")
+        if table in reference:
+            ok = got >= want
+            note = "OK" + (f" (+{got - want} added outside the workbook)" if got > want else "") if ok else f"expected at least {want}"
+        else:
+            ok = got == want
+            note = "OK" if ok else f"expected {want}"
+        info(f"{label:<32} {got:>4}  {note}")
+        if not ok:
+            problems.append(f"{label}: {got} ({note})")
 
     total_clean = count(db, "feedback_responses", "response_id")
     linked = count(db, "feedback_enriched", "response_id")

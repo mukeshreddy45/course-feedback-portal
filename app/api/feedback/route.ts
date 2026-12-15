@@ -2,10 +2,14 @@
 import { after, NextResponse } from "next/server";
 import { submitSchema } from "@/lib/feedback/schema";
 import { saveFeedback, tagComments } from "@/lib/feedback/data";
+import { clientKey, tooManyRequests } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
+  if (tooManyRequests(clientKey(req, "submit"), 30, 10 * 60 * 1000)) {
+    return NextResponse.json({ error: "Too many attempts. Please try again in a few minutes." }, { status: 429 });
+  }
   const body = await req.json().catch(() => null);
   const parsed = submitSchema.safeParse(body);
   if (!parsed.success) {
