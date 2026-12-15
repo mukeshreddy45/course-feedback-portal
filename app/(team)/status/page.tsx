@@ -18,7 +18,7 @@ const GROUPS: { title: string; tables: string[] }[] = [
   { title: "Feedback", tables: ["raw_feedback", "feedback_responses", "rejected_responses"] },
   { title: "Team work", tables: ["action_items", "action_item_history", "data_quality_log", "staff"] },
   { title: "Comment themes (AI)", tables: ["themes", "theme_examples", "comment_themes"] },
-  { title: "Enrolment sync", tables: ["sync_log"] },
+  { title: "LMS integration", tables: ["sync_log"] },
 ];
 
 async function loadStatus() {
@@ -38,16 +38,18 @@ async function loadStatus() {
 
   const { data: syncs } = await supabaseAdmin()
     .from("sync_log")
-    .select("run_at,received,created,updated,rejected")
+    .select("source,run_at,received,created,updated,rejected")
     .order("sync_id", { ascending: false })
-    .limit(1);
-  const lastSync = ((syncs ?? [])[0] ?? null) as SyncRun | null;
+    .limit(200);
+  const runs2 = (syncs ?? []) as (SyncRun & { source: string })[];
+  const lastSync = runs2.find((r) => r.source === "enrolment-api") ?? null;
+  const lastProgramme = runs2.find((r) => r.source === "programme-api") ?? null;
 
   // Try to read learners with the PUBLIC key. Success here would be a leak.
   const pub = await supabasePublic().from("learners").select("learner_id").limit(1);
   const publicBlocked = Boolean(pub.error) || (pub.data?.length ?? 0) === 0;
 
-  return { state: "ok" as const, counts: (data ?? []) as Count[], publicBlocked, lastImport, lastSync };
+  return { state: "ok" as const, counts: (data ?? []) as Count[], publicBlocked, lastImport, lastSync, lastProgramme };
 }
 
 function Pill({ ok, children }: { ok: boolean; children: React.ReactNode }) {
@@ -118,19 +120,9 @@ export default async function StatusPage() {
 
         {s.state === "ok" && (
           <section className="mt-4 rounded-[20px] border border-line bg-surface p-5">
-            <h2 className="micro">Last enrolment sync</h2>
-            {s.lastSync ? (
-              <p className="mt-3 font-mono text-sm tabular-nums">
-                {s.lastSync.received} received = <span className="text-ok">{s.lastSync.created} created</span> +{" "}
-                <span className="text-info">{s.lastSync.updated} updated</span> +{" "}
-                <span className="text-danger">{s.lastSync.rejected} rejected</span>
-                <span className="ml-3 text-subtle">
-                  {new Date(s.lastSync.run_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })} IST
-                </span>
-              </p>
-            ) : (
-              <p className="mt-3 text-sm text-muted">No sync yet. The enrolment system can send learners to /api/integrations/learners.</p>
-            )}
+            <h2 className="micro">LMS integration (add-on)</h2>
+            <SyncLine label="Learners" run={s.lastSync} unit="learners" empty="No learner sync yet (POST /api/integrations/learners)." />
+            <SyncLine label="Programme" run={s.lastProgramme} unit="batches" empty="No programme sync yet (POST /api/integrations/programme)." />
           </section>
         )}
 
@@ -153,5 +145,24 @@ export default async function StatusPage() {
         )}
       </div>
     </div>
+  );
+}
+
+function SyncLine({ label, run, unit, empty }: { label: string; run: SyncRun | null; unit: string; empty: string }) {
+  return (
+    <p className="mt-3 text-sm">
+      <span className="mr-2 font-medium">{label}:</span>
+      {run ? (
+        <span className="font-mono tabular-nums">
+          {run.received} {unit} = <span className="text-ok">{run.created} created</span> +{" "}
+          <span className="text-info">{run.updated} updated</span> + <span className="text-danger">{run.rejected} rejected</span>
+          <span className="ml-3 text-subtle">
+            {new Date(run.run_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })} IST
+          </span>
+        </span>
+      ) : (
+        <span className="text-muted">{empty}</span>
+      )}
+    </p>
   );
 }

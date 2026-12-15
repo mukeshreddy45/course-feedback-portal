@@ -80,7 +80,7 @@ export function planSync(
     const l = c.learner;
     const reject = (reason: string) => (results[c.row - 1] = { row: c.row, learner_id: l.learner_id, status: "rejected", reason });
     if (lastIndexOfId.get(l.learner_id) !== i) return reject("Duplicate learner_id in this request (a later row is used)");
-    if (!existing.batches.has(l.batch_code)) return reject(`Unknown batch ${l.batch_code}: add the batch and its modules first`);
+    if (!existing.batches.has(l.batch_code)) return reject(`Unknown batch ${l.batch_code}: send its programme to /api/integrations/programme first`);
     const owner = existing.idByEmail.get(l.email);
     // The learner who already owns this email keeps it; anyone else asking for it is rejected.
     if (owner && owner !== l.learner_id) return reject("This email already belongs to another learner");

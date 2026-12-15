@@ -5,6 +5,11 @@ import type { LearnerView } from "@/lib/feedback/schema";
 
 type LearnerRow = { learner_id: string; name: string; batch_code: string };
 
+/** Today's date in India, as YYYY-MM-DD. */
+function todayIST(): string {
+  return new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
 function one<T>(value: T | T[] | null | undefined): T | null {
   if (Array.isArray(value)) return value[0] ?? null;
   return value ?? null;
@@ -32,6 +37,11 @@ export async function getLearnerView(email: string): Promise<LearnerView | null>
       .from("batch_modules")
       .select("batch_module_id, modules(name), trainers(name)")
       .eq("batch_code", learner.batch_code)
+      // Only modules still in the programme that have started (or have no start date),
+      // in programme order. The thank-you page suggests the next one in this order.
+      .eq("active", true)
+      .or(`starts_on.is.null,starts_on.lte.${todayIST()}`)
+      .order("position", { ascending: true, nullsFirst: false })
       .order("batch_module_id"),
     db.from("feedback_responses").select("batch_module_id").eq("learner_id", learner.learner_id),
   ]);
@@ -75,12 +85,16 @@ export async function saveFeedback(input: {
   const db = supabaseAdmin();
   const { data: bm, error: bmError } = await db
     .from("batch_modules")
-    .select("batch_module_id,batch_code")
+    .select("batch_module_id,batch_code,active,starts_on")
     .eq("batch_module_id", input.batchModuleId)
     .maybeSingle();
   if (bmError) throw new Error(bmError.message);
-  if (!bm || (bm as { batch_code: string }).batch_code !== learner.batch_code) {
+  const found = bm as { batch_code: string; active: boolean; starts_on: string | null } | null;
+  if (!found || found.batch_code !== learner.batch_code) {
     return { ok: false, status: 400, message: "This module is not part of your batch." };
+  }
+  if (!found.active || (found.starts_on && found.starts_on > todayIST())) {
+    return { ok: false, status: 400, message: "This module is not open for feedback." };
   }
 
   const { data, error } = await db

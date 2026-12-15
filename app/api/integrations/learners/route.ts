@@ -6,36 +6,17 @@
 //
 // It only adds or updates learners. It cannot read feedback, delete anything, or
 // return personal data. Sending the same learner again just updates them.
-import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { clientKey, tooManyRequests } from "@/lib/rateLimit";
+import { denyIntegration } from "@/lib/integrations/auth";
 import { MAX_LEARNERS_PER_CALL, planSync, summarise } from "@/lib/integrations/learnerSyncRules";
 
 export const dynamic = "force-dynamic";
 
-function authorised(req: Request): boolean | "not-configured" {
-  const expected = process.env.ENROLMENT_SYNC_TOKEN ?? "";
-  if (expected.length < 20) return "not-configured";
-  const header = req.headers.get("authorization") ?? "";
-  const given = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
-  const a = Buffer.from(given);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-
-function deny(req: Request) {
-  const auth = authorised(req);
-  if (auth === "not-configured") {
-    return NextResponse.json({ error: "Learner sync is not configured (ENROLMENT_SYNC_TOKEN is missing)." }, { status: 503 });
-  }
-  if (!auth) return NextResponse.json({ error: "Not allowed. Send Authorization: Bearer <token>." }, { status: 401 });
-  return null;
-}
-
 /** GET with the token: a simple connection test for the enrolment system. */
 export async function GET(req: Request) {
-  const denied = deny(req);
+  const denied = denyIntegration(req);
   if (denied) return denied;
   return NextResponse.json({ ok: true, accepts: "POST { learners: [...] }", max_per_call: MAX_LEARNERS_PER_CALL });
 }
@@ -44,7 +25,7 @@ export async function POST(req: Request) {
   if (tooManyRequests(clientKey(req, "sync"), 30, 10 * 60 * 1000)) {
     return NextResponse.json({ error: "Too many requests. Please slow down." }, { status: 429 });
   }
-  const denied = deny(req);
+  const denied = denyIntegration(req);
   if (denied) return denied;
 
   const body = (await req.json().catch(() => null)) as { learners?: unknown } | null;

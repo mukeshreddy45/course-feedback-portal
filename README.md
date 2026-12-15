@@ -47,6 +47,7 @@ Run the files in `supabase/migrations/` in order in the Supabase SQL Editor:
 5. `005_dashboards.sql`: dashboard functions (Stage 6)
 6. `006_fixes.sql`: fixes found in testing (staff read access to `theme_examples`)
 7. `007_learner_sync.sql`: log for the enrolment-system learner sync (add-on)
+8. `008_programme_sync.sql`: programme details on batch modules, trainer saved per response, programme sync (add-on)
 
 `/status` shows live row counts and checks that the public key cannot read any data.
 
@@ -203,7 +204,12 @@ A batch's response rate is the average of its module response rates.
 - Re-running the import with learners added outside the workbook is reported as
   "+N added outside the workbook" instead of a failure.
 
-## Add-on: connect your enrolment system (learner sync API)
+## Add-on: connect your LMS / enrolment system
+
+Two endpoints, one private token (`ENROLMENT_SYNC_TOKEN`). Send the **programme first** (so new
+batches exist), then the **learners**.
+
+### 1. Learner sync API
 
 New enrolments can flow into the portal automatically, so nobody edits Excel or Supabase by hand.
 
@@ -224,11 +230,11 @@ New enrolments can flow into the portal automatically, so nobody edits Excel or 
   "results": [ { "row": 1, "learner_id": "L1301", "status": "created" },
                { "row": 2, "learner_id": "L1001", "status": "updated" },
                { "row": 3, "learner_id": "L1302", "status": "rejected",
-                 "reason": "Unknown batch DS-JAN27: add the batch and its modules first" } ] }
+                 "reason": "Unknown batch DS-JAN27: send its programme to /api/integrations/programme first" } ] }
 ```
 
 - **Same cleaning rules as the import:** emails are trimmed and lowercased; all five fields are required; phone and ID formats are checked.
-- **Rejected with a reason:** unknown batch (a new batch needs its modules and trainers first),
+- **Rejected with a reason:** unknown batch (send its programme first),
   an email that already belongs to another learner, the same new email for two learners in one
   call, or an earlier duplicate of a learner_id in the same call (the later row is used).
 - **Safe to retry:** sending a learner again updates them. Up to 500 learners per call.
@@ -242,3 +248,52 @@ new enrolment record in the shape above.
 
 **Try it:** `python scripts\test_learner_sync.py https://<site>.vercel.app` (needs
 `ENROLMENT_SYNC_TOKEN` in `.env.local`).
+
+### 2. Programme sync API (modules, trainers, order, dates)
+
+When the programme changes in the LMS (a module added or dropped, a new trainer, a new order or
+schedule), the LMS sends the batch's **complete** module plan and the portal matches it.
+
+**Endpoint:** `POST https://<site>/api/integrations/programme` (same `Authorization: Bearer <token>` header)
+
+```json
+{ "batches": [
+  { "batch_code": "DS-JAN27", "course": "Data Science", "start_date": "2027-01-11",
+    "modules": [
+      { "module": "Python Basics",    "trainer": "Ananya Rao",  "position": 1, "starts_on": "2027-01-11", "ends_on": "2027-01-24" },
+      { "module": "Machine Learning", "trainer": "Sameer Khan", "position": 2, "starts_on": "2027-01-25" }
+    ] }
+] }
+```
+
+**Reply** (one result per batch, with what changed):
+
+```json
+{ "summary": { "received": 1, "created": 0, "updated": 1, "unchanged": 0, "rejected": 0 },
+  "results": [ { "row": 1, "batch_code": "DS-NOV26", "status": "updated", "changes": [
+    "Machine Learning: trainer Sameer Khan → Vikram Iyer (earlier feedback stays with Sameer Khan)",
+    "Statistics: hidden from the form (kept for its 19 responses)" ] } ] }
+```
+
+| LMS change | What the portal does |
+|---|---|
+| New batch | Created (then its learners can be synced) |
+| New module in a batch | Added; a brand-new module name also becomes a module |
+| Module spelled differently (`machine-learning`) | Matched to the existing module, same rule as the Excel cleaning |
+| Trainer changed | New feedback goes to the new trainer; **old feedback stays with the trainer who taught it** (the trainer is saved on every response) |
+| Order / dates changed | The form lists modules in programme order and only shows modules that have started; "Rate … next" on the thank-you page follows that order |
+| Module dropped, no feedback yet | Removed |
+| Module dropped, has feedback or an action note | Hidden from the form; history and dashboards keep it |
+| Course of an existing batch changed | Rejected (would mix two courses' results) |
+
+- `position`, `starts_on`, `ends_on` are optional. Without dates a module is open right away (as today).
+- Modules that have not started are left out of response rates, so they are not flagged "Low Response".
+- **All or nothing per batch:** one bad module row rejects that batch, because the list is the full
+  plan and a partial list would hide modules by mistake. Each batch is applied in one database transaction.
+- Least privilege: the database function behind it can only be run by the server, not by staff
+  logins or the public. Calls are logged in `sync_log` (changes and reasons only, no learner data)
+  and the last one shows on `/status`.
+- Once the LMS sync is live, treat the Excel import as the one-time starting point: re-running it
+  would reset trainers to the workbook's values.
+
+**Try it:** `python scripts\test_programme_sync.py https://<site>.vercel.app`
