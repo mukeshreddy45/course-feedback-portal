@@ -46,6 +46,7 @@ Run the files in `supabase/migrations/` in order in the Supabase SQL Editor:
 4. `004_comment_themes.sql`: comment themes (Stage 4)
 5. `005_dashboards.sql`: dashboard functions (Stage 6)
 6. `006_fixes.sql`: fixes found in testing (staff read access to `theme_examples`)
+7. `007_learner_sync.sql`: log for the enrolment-system learner sync (add-on)
 
 `/status` shows live row counts and checks that the public key cannot read any data.
 
@@ -201,3 +202,43 @@ A batch's response rate is the average of its module response rates.
 - The public endpoints (email lookup, submit) are rate-limited per device to slow down email guessing.
 - Re-running the import with learners added outside the workbook is reported as
   "+N added outside the workbook" instead of a failure.
+
+## Add-on: connect your enrolment system (learner sync API)
+
+New enrolments can flow into the portal automatically, so nobody edits Excel or Supabase by hand.
+
+**Endpoint:** `POST https://<site>/api/integrations/learners`
+**Header:** `Authorization: Bearer <ENROLMENT_SYNC_TOKEN>` (a private token kept in Vercel and the enrolment system)
+
+```json
+{ "learners": [
+  { "learner_id": "L1301", "name": "Anitha D", "email": "anitha.d@example.com",
+    "phone": "9000001301", "batch_code": "DS-NOV26" }
+] }
+```
+
+**Reply** (one result per row, in order):
+
+```json
+{ "summary": { "received": 3, "created": 1, "updated": 1, "rejected": 1 },
+  "results": [ { "row": 1, "learner_id": "L1301", "status": "created" },
+               { "row": 2, "learner_id": "L1001", "status": "updated" },
+               { "row": 3, "learner_id": "L1302", "status": "rejected",
+                 "reason": "Unknown batch DS-JAN27: add the batch and its modules first" } ] }
+```
+
+- **Same cleaning rules as the import:** emails are trimmed and lowercased; all five fields are required; phone and ID formats are checked.
+- **Rejected with a reason:** unknown batch (a new batch needs its modules and trainers first),
+  an email that already belongs to another learner, the same new email for two learners in one
+  call, or an earlier duplicate of a learner_id in the same call (the later row is used).
+- **Safe to retry:** sending a learner again updates them. Up to 500 learners per call.
+- **Least privilege:** it can only add or update learners. It cannot read feedback, cannot delete,
+  and returns no personal data. A `GET` with the token is a connection test.
+- **Logged:** each call writes counts and reasons (no personal data) to `sync_log`; `/status` shows the last sync.
+
+**Power Automate / Zapier:** use an HTTP action with method `POST`, the URL above, headers
+`Authorization: Bearer <token>` and `Content-Type: application/json`, and a body built from the
+new enrolment record in the shape above.
+
+**Try it:** `python scripts\test_learner_sync.py https://<site>.vercel.app` (needs
+`ENROLMENT_SYNC_TOKEN` in `.env.local`).

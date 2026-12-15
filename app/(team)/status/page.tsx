@@ -11,12 +11,14 @@ export const metadata: Metadata = {
 
 type Count = { table_name: string; row_count: number };
 type ImportRun = { run_at: string; raw_rows: number; accepted: number; rejected: number; duplicates: number };
+type SyncRun = { run_at: string; received: number; created: number; updated: number; rejected: number };
 
 const GROUPS: { title: string; tables: string[] }[] = [
   { title: "Reference data", tables: ["batches", "learners", "trainers", "modules", "module_aliases", "batch_modules"] },
   { title: "Feedback", tables: ["raw_feedback", "feedback_responses", "rejected_responses"] },
   { title: "Team work", tables: ["action_items", "action_item_history", "data_quality_log", "staff"] },
   { title: "Comment themes (AI)", tables: ["themes", "theme_examples", "comment_themes"] },
+  { title: "Enrolment sync", tables: ["sync_log"] },
 ];
 
 async function loadStatus() {
@@ -34,11 +36,18 @@ async function loadStatus() {
     .limit(1);
   const lastImport = ((runs ?? [])[0] ?? null) as ImportRun | null;
 
+  const { data: syncs } = await supabaseAdmin()
+    .from("sync_log")
+    .select("run_at,received,created,updated,rejected")
+    .order("sync_id", { ascending: false })
+    .limit(1);
+  const lastSync = ((syncs ?? [])[0] ?? null) as SyncRun | null;
+
   // Try to read learners with the PUBLIC key. Success here would be a leak.
   const pub = await supabasePublic().from("learners").select("learner_id").limit(1);
   const publicBlocked = Boolean(pub.error) || (pub.data?.length ?? 0) === 0;
 
-  return { state: "ok" as const, counts: (data ?? []) as Count[], publicBlocked, lastImport };
+  return { state: "ok" as const, counts: (data ?? []) as Count[], publicBlocked, lastImport, lastSync };
 }
 
 function Pill({ ok, children }: { ok: boolean; children: React.ReactNode }) {
@@ -103,6 +112,24 @@ export default async function StatusPage() {
               </p>
             ) : (
               <p className="mt-3 text-sm text-muted">Not imported yet. Run scripts/import_workbook.py.</p>
+            )}
+          </section>
+        )}
+
+        {s.state === "ok" && (
+          <section className="mt-4 rounded-[20px] border border-line bg-surface p-5">
+            <h2 className="micro">Last enrolment sync</h2>
+            {s.lastSync ? (
+              <p className="mt-3 font-mono text-sm tabular-nums">
+                {s.lastSync.received} received = <span className="text-ok">{s.lastSync.created} created</span> +{" "}
+                <span className="text-info">{s.lastSync.updated} updated</span> +{" "}
+                <span className="text-danger">{s.lastSync.rejected} rejected</span>
+                <span className="ml-3 text-subtle">
+                  {new Date(s.lastSync.run_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })} IST
+                </span>
+              </p>
+            ) : (
+              <p className="mt-3 text-sm text-muted">No sync yet. The enrolment system can send learners to /api/integrations/learners.</p>
             )}
           </section>
         )}
