@@ -17,6 +17,7 @@ const GROUPS: { title: string; tables: string[] }[] = [
   { title: "Reference data", tables: ["batches", "learners", "trainers", "modules", "module_aliases", "batch_modules"] },
   { title: "Feedback", tables: ["raw_feedback", "feedback_responses", "rejected_responses"] },
   { title: "Team work", tables: ["action_items", "action_item_history", "data_quality_log", "staff"] },
+  { title: "Comment themes (AI)", tables: ["themes", "theme_examples", "comment_themes"] },
 ];
 
 async function loadStatus() {
@@ -59,7 +60,7 @@ export default async function StatusPage() {
   const byName = new Map(s.state === "ok" ? s.counts.map((c) => [c.table_name, Number(c.row_count)]) : []);
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-4xl flex-col gap-8 px-5 py-5 sm:px-8">
+    <div className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-8 px-5 py-5 sm:px-8">
       <SiteHeader />
 
       <main className="flex-1">
@@ -110,7 +111,7 @@ export default async function StatusPage() {
         )}
 
         {s.state === "ok" && (
-          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {GROUPS.map((g) => (
               <section key={g.title} className="rounded-[20px] border border-line bg-surface p-5">
                 <h2 className="micro">{g.title}</h2>
