@@ -7,6 +7,7 @@
 // Request body (JSON):
 //   { "mode": "backfill" }              tag every comment that has no theme yet
 //   { "response_ids": [123, 124] }      tag specific responses (used after a portal submission)
+//   optional "budget": 1-15              sentences to embed in this call (default 6)
 //
 // Access: every call must send the header  x-echo-token: <TAG_COMMENTS_TOKEN>
 // The token is a long random value stored in Edge Functions -> Secrets and in
@@ -23,9 +24,11 @@ import postgres from "npm:postgres@3.4.5";
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { prepare: false, max: 1 });
 const model = new Supabase.ai.Session("gte-small");
 
-// Keep each call short: at most this many new embeddings per request.
-// If more remain, the response says so: just call it again.
-const EMBED_BUDGET = 40;
+// The free plan allows only a little compute per call, so each call embeds a
+// small batch (default 6, max 15). Work is saved after every sentence; when more
+// remains the reply says so and you simply call again (scripts/run_backfill.py does this).
+const DEFAULT_BUDGET = 6;
+const MAX_BUDGET = 15;
 
 type Vec = number[];
 type Field = "liked" | "improve";
@@ -62,7 +65,7 @@ async function handle(req: Request): Promise<Response> {
       return json({ error: 'Send {"mode":"backfill"} or {"response_ids":[...]}' }, 400);
     }
 
-    let budget = EMBED_BUDGET;
+    let budget = Math.min(Math.max(Number(body.budget) || DEFAULT_BUDGET, 1), MAX_BUDGET);
 
     // 1. Make sure every theme example has its vector (done once, then reused).
     const missing = await sql<{ theme_code: string; example: string }[]>`

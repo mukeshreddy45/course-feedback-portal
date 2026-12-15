@@ -118,6 +118,7 @@ learner comments never leave Supabase.
   original comments are never changed.
 - **Review:** `select * from comment_theme_summary;` lists every distinct comment with its
   theme(s) and scores.
+- **Run the backfill:** `python scripts\\run_backfill.py` (calls the function in small batches until done; needs `TAG_COMMENTS_TOKEN` in `.env.local`).
 - **Tune:** `update theme_settings set min_score = 0.85;`, then `delete from comment_themes;`,
   then run the backfill again.
 
