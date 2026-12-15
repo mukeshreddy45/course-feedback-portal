@@ -1,7 +1,6 @@
 // System status: proves the live database connection and that the public is locked out.
 // Shows table names and row counts only: no personal data.
 import type { Metadata } from "next";
-import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { isSupabaseConfigured, supabaseAdmin, supabasePublic } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic"; // always read live, never cache
@@ -60,10 +59,8 @@ export default async function StatusPage() {
   const byName = new Map(s.state === "ok" ? s.counts.map((c) => [c.table_name, Number(c.row_count)]) : []);
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-8 px-5 py-5 sm:px-8">
-      <SiteHeader />
-
-      <main className="flex-1">
+    <div className="flex flex-col">
+      <div>
         <p className="micro">System status</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
           Database <span className="font-serif font-normal italic text-brand-ink">health</span>
@@ -127,9 +124,7 @@ export default async function StatusPage() {
             ))}
           </div>
         )}
-      </main>
-
-      <SiteFooter />
+      </div>
     </div>
   );
 }
