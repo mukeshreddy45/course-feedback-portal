@@ -39,10 +39,12 @@ async function embed(text: string): Promise<Vec> {
 }
 
 // Vectors are normalised, so the dot product is the cosine similarity.
+// Rounded to 4 decimals and kept within [-1, 1]: identical sentences can
+// otherwise come out as 1.0000001 because of floating-point rounding.
 function similarity(a: Vec, b: Vec): number {
   let s = 0;
   for (let i = 0; i < a.length; i++) s += a[i] * b[i];
-  return s;
+  return Math.round(Math.min(1, Math.max(-1, s)) * 10000) / 10000;
 }
 
 const keyOf = (text: string) => text.trim().replace(/\s+/g, " ").toLowerCase();
