@@ -8,16 +8,16 @@
 //   { "mode": "backfill" }              tag every comment that has no theme yet
 //   { "response_ids": [123, 124] }      tag specific responses (used after a portal submission)
 //
-// Access: only callers using the project's SECRET key (our server, or the
-// dashboard's Test button set to the secret key) are allowed. Publishable-key
-// or anonymous calls are refused. Keep "Verify JWT with legacy secret" OFF.
+// Access: every call must send the header  x-echo-token: <TAG_COMMENTS_TOKEN>
+// The token is a long random value stored in Edge Functions -> Secrets and in
+// Vercel (server only). Calls without it are refused with 401.
+// Keep "Verify JWT with legacy secret" OFF: this token check replaces it.
 //
 // The function only ADDS missing tags and returns counts. It never returns
 // comment text or personal data, and never deletes anything.
 // To re-tag everything: run `delete from comment_themes;` in SQL, then backfill.
 // =====================================================================
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { withSupabase } from "jsr:@supabase/server@^1";
 import postgres from "npm:postgres@3.4.5";
 
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { prepare: false, max: 1 });
@@ -160,11 +160,23 @@ async function handle(req: Request): Promise<Response> {
   }
 }
 
-export default {
-  fetch: withSupabase({ auth: ["publishable", "secret"] }, async (req: Request, ctx: { authMode: string }) => {
-    if (ctx.authMode !== "secret") {
-      return json({ error: "Not allowed. This function only accepts the project's secret key." }, 403);
-    }
-    return handle(req);
-  }),
-};
+// Compare without leaking timing information.
+function sameToken(a: string, b: string): boolean {
+  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
+  if (x.length !== y.length) return false;
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
+  return diff === 0;
+}
+
+Deno.serve((req: Request) => {
+  const expected = Deno.env.get("TAG_COMMENTS_TOKEN") ?? "";
+  if (expected.length < 20) {
+    return json({ error: "TAG_COMMENTS_TOKEN is not set in Edge Functions -> Secrets." }, 500);
+  }
+  const given = req.headers.get("x-echo-token") ?? "";
+  if (!sameToken(given, expected)) {
+    return json({ error: "Not allowed. Send the x-echo-token header." }, 401);
+  }
+  return handle(req);
+});

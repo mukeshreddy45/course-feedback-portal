@@ -123,7 +123,10 @@ learner comments never leave Supabase.
 
 Deploy: Supabase → Edge Functions → Deploy a new function → name `tag-comments` → paste
 `supabase/functions/tag-comments/index.ts` → Deploy. Backfill: Test with body
-`{"mode":"backfill"}` using the **secret** key, repeating until `"status": "done"`. In the function's Settings, keep "Verify JWT with legacy secret" **off**; the function checks for the secret key itself.
+`{"mode":"backfill"}` and header `x-echo-token: <TAG_COMMENTS_TOKEN>`, repeating until
+`"status": "done"`. Access is a private token: a long random value stored as an Edge Function
+secret (`TAG_COMMENTS_TOKEN`) and in Vercel (server only). Keep "Verify JWT with legacy secret"
+**off** in the function's Settings; the token check replaces it.
 
 ### Known limits
 - gte-small is trained on English; mixed-language comments may land in **Other** (still shown in full).
