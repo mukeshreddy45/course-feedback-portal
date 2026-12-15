@@ -38,9 +38,9 @@ export default function TeamNav() {
   const suffix = qs.toString() ? `?${qs.toString()}` : "";
 
   return (
-    <nav aria-label="Team pages" className="flex flex-wrap gap-1 lg:flex-col lg:flex-nowrap lg:gap-5">
+    <nav aria-label="Team pages" className="flex gap-1 overflow-x-auto lg:flex-col lg:gap-5 lg:overflow-visible">
       {GROUPS.map((g) => (
-        <div key={g.title} className="contents lg:flex lg:flex-col lg:gap-1">
+        <div key={g.title} className="flex gap-1 lg:flex-col">
           <p className="micro hidden px-3 pb-1 lg:block">{g.title}</p>
           {g.items.map((item) => {
             const active = item.href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(item.href);
@@ -49,7 +49,7 @@ export default function TeamNav() {
                 key={item.href}
                 href={item.href.startsWith("/dashboard") ? item.href + suffix : item.href}
                 aria-current={active ? "page" : undefined}
-                className={`whitespace-nowrap rounded-full border border-line px-3 py-1.5 text-sm transition-colors lg:border-transparent lg:py-2 ${
+                className={`whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors ${
                   active ? "bg-cta font-semibold text-cta-ink" : "text-muted hover:bg-surface-2 hover:text-ink"
                 }`}
               >
