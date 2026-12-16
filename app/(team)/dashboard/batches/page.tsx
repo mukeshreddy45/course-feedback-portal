@@ -119,7 +119,7 @@ export default async function BatchesPage({ searchParams }: { searchParams: Prom
                       <Td right>
                         <div className="flex items-center justify-end gap-2">
                           <div className="hidden h-1.5 w-20 overflow-hidden rounded-full bg-line sm:block" aria-hidden="true">
-                            <div className={`h-full rounded-full ${tone === "danger" ? "bg-danger" : tone === "orange" ? "bg-orange" : tone === "warn" ? "bg-warn" : "bg-ok"}`} style={{ width: `${Math.min(100, Number(r.rate))}%` }} />
+                            <div className={`h-full rounded-full ${tone === "danger" ? "bg-danger" : tone === "orange" ? "bg-orange" : tone === "warn" ? "bg-warn" : tone === "info" ? "bg-info" : "bg-ok"}`} style={{ width: `${Math.min(100, Number(r.rate))}%` }} />
                           </div>
                           <span className="font-mono tabular-nums">{fmt(r.rate, 1)}%</span>
                         </div>

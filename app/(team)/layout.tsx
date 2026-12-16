@@ -10,6 +10,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 import TeamNav from "@/components/dashboard/TeamNav";
 import SignOutButton from "@/components/auth/SignOutButton";
 import LiveRefresh from "@/components/dashboard/LiveRefresh";
+import LavaBackdrop from "@/components/LavaBackdrop";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -28,7 +29,8 @@ export default async function TeamLayout({ children }: { children: React.ReactNo
   if (!name) {
     return (
       <div className="grid min-h-dvh place-items-center px-5">
-        <div className="max-w-md rounded-[28px] border border-line bg-surface p-8 text-center">
+        <LavaBackdrop level="calm" />
+        <div className="glass max-w-md rounded-[28px] border border-line p-8 text-center">
           <p className="micro">Access</p>
           <h1 className="mt-2 text-2xl font-semibold">Not on the staff list</h1>
           <p className="mt-2 text-sm text-muted">
@@ -44,7 +46,9 @@ export default async function TeamLayout({ children }: { children: React.ReactNo
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-[1400px] flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:gap-8 lg:py-6">
-      <aside className="flex flex-col gap-4 lg:sticky lg:top-6 lg:h-[calc(100dvh-3rem)] lg:w-56 lg:shrink-0">
+      {/* Dashboards keep the backdrop still: lighter texture, no motion, numbers first. */}
+      <LavaBackdrop level="still" area="team" />
+      <aside className="flex flex-col gap-4 lg:glass lg:sticky lg:top-6 lg:h-[calc(100dvh-3rem)] lg:w-60 lg:shrink-0 lg:rounded-[24px] lg:border lg:border-line lg:p-4">
         <div className="flex items-center justify-between">
           <Link href="/dashboard" aria-label="Dashboard home">
             <EchoWordmark />

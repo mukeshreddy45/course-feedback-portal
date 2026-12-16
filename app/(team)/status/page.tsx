@@ -63,7 +63,7 @@ export default async function StatusPage() {
       <div>
         <p className="micro">System status</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
-          Database <span className="font-serif font-normal italic text-brand-ink">health</span>
+          Database <span className="font-normal text-subtle">health</span>
         </h1>
 
         <div className="mt-5 flex flex-wrap gap-2">

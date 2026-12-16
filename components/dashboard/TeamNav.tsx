@@ -49,10 +49,13 @@ export default function TeamNav() {
                 key={item.href}
                 href={item.href.startsWith("/dashboard") ? item.href + suffix : item.href}
                 aria-current={active ? "page" : undefined}
-                className={`whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors ${
-                  active ? "bg-cta font-semibold text-cta-ink" : "text-muted hover:bg-surface-2 hover:text-ink"
+                className={`press flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-sm transition-colors ${
+                  active
+                    ? "bg-surface-solid font-semibold text-ink shadow-[0_1px_2px_rgba(11,14,36,0.06),0_6px_16px_-10px_rgba(11,14,36,0.25)]"
+                    : "text-muted hover:bg-surface-2 hover:text-ink"
                 }`}
               >
+                {active && <span className="pop size-1.5 shrink-0 rounded-full bg-brand" aria-hidden="true" />}
                 {item.label}
               </Link>
             );

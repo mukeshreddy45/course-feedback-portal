@@ -54,11 +54,19 @@ export default function StarRating({ label, hint, value, onChange, error }: Prop
               tabIndex={value === star || (value === 0 && star === 1) ? 0 : -1}
               onClick={() => onChange(star)}
               onKeyDown={(e) => onKey(e, star)}
-              className={`grid h-11 w-11 place-items-center rounded-xl border transition-colors duration-150 ${
-                filled ? "border-star/40 bg-star/15 text-star" : "border-line bg-surface-2 text-subtle hover:text-star"
+              className={`grid h-11 w-11 place-items-center rounded-xl transition-colors duration-150 hover:bg-brand-dim ${
+                filled ? "text-star" : "text-line-strong hover:text-star"
               }`}
             >
-              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              {/* The star just tapped pops once (remounting only the icon keeps keyboard focus). */}
+              <svg
+                key={star === value ? `on-${value}` : "off"}
+                className={star === value ? "pop" : undefined}
+                viewBox="0 0 24 24"
+                width="26"
+                height="26"
+                aria-hidden="true"
+              >
                 <path
                   d="M12 2.8l2.85 5.78 6.38.93-4.61 4.5 1.09 6.35L12 17.36l-5.71 3 1.09-6.35-4.61-4.5 6.38-.93z"
                   fill={filled ? "currentColor" : "none"}

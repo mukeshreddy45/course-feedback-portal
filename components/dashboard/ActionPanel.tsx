@@ -94,7 +94,7 @@ export default function ActionPanel({
           </button>
         </div>
         {error && <p className="mt-2 text-xs text-danger">{error}</p>}
-        {saved && <p role="status" className="mt-2 text-xs font-medium text-ok">✓ {saved}</p>}
+        {saved && <p key={saved} role="status" className="rise mt-2 text-xs font-medium text-ok"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="-mt-px mr-1 inline-block align-middle" aria-hidden="true"><path className="draw" d="M5 12l5 5L20 7" /></svg>{saved}</p>}
       </div>
     );
   }
@@ -109,17 +109,17 @@ export default function ActionPanel({
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="e.g. Spoke to the trainer; extra practice session booked for Friday"
-          className="mt-1 w-full resize-y rounded-xl border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+          className="mt-1 w-full resize-y rounded-xl border border-line bg-surface-solid px-3 py-2 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-brand-dim"
         />
       </label>
       {error && <p className="mt-1 text-xs text-danger">{error}</p>}
-      {saved && <p role="status" className="mt-1 text-xs font-medium text-ok">✓ {saved}</p>}
+      {saved && <p key={saved} role="status" className="rise mt-1 text-xs font-medium text-ok"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="-mt-px mr-1 inline-block align-middle" aria-hidden="true"><path className="draw" d="M5 12l5 5L20 7" /></svg>{saved}</p>}
       <div className="mt-2 flex gap-2">
         <button
           type="button"
           disabled={busy}
           onClick={() => save("action_taken")}
-          className="inline-flex h-9 items-center rounded-full bg-cta px-4 text-sm font-semibold text-cta-ink hover:opacity-90 disabled:opacity-50"
+          className="press inline-flex h-9 items-center rounded-full bg-cta px-4 text-sm font-semibold text-cta-ink hover:opacity-90 disabled:opacity-50"
         >
           {busy ? "Saving…" : taken ? "Save note" : "Mark action taken"}
         </button>

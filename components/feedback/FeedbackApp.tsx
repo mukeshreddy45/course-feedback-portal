@@ -7,6 +7,7 @@ import ModuleSelect from "@/components/feedback/ModuleSelect";
 import StarRating from "@/components/feedback/StarRating";
 import CommentBox from "@/components/feedback/CommentBox";
 import ThankYou from "@/components/feedback/ThankYou";
+import LavaBackdrop from "@/components/LavaBackdrop";
 import { Notice, PrimaryButton } from "@/components/feedback/ui";
 import {
   COMMENT_MAX,
@@ -34,6 +35,7 @@ export default function FeedbackApp({ presetModule }: { presetModule?: string })
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showMissing, setShowMissing] = useState(false);
+  const [shakeN, setShakeN] = useState(0); // bumps on a blocked send, so the ratings shake once
   const [ratedModule, setRatedModule] = useState("");
   const topRef = useRef<HTMLDivElement>(null);
 
@@ -95,6 +97,7 @@ export default function FeedbackApp({ presetModule }: { presetModule?: string })
   async function submit() {
     if (!ready) {
       setShowMissing(true);
+      setShakeN((n) => n + 1);
       return;
     }
     if (busy) return; // double-tap protection
@@ -133,6 +136,8 @@ export default function FeedbackApp({ presetModule }: { presetModule?: string })
 
   return (
     <div ref={topRef} className="scroll-mt-6">
+      {/* Backdrop motion follows the step: a spark on arrival, calm while rating, one glow to say thanks. */}
+      <LavaBackdrop level={step === "email" ? "spark" : step === "form" ? "calm" : "once"} />
       {step === "email" && <EmailStep busy={busy} error={error} onSubmit={lookup} />}
 
       {step === "form" && view && (
@@ -146,7 +151,7 @@ export default function FeedbackApp({ presetModule }: { presetModule?: string })
         >
           <div>
             <p className="micro">Step 2 of 2</p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight">Hi {view.firstName} 👋</h2>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight">Hi {view.firstName}</h2>
           </div>
 
           <LearnerCard view={view} onReset={startOver} />
@@ -165,7 +170,8 @@ export default function FeedbackApp({ presetModule }: { presetModule?: string })
               />
               {showMissing && moduleId === null && <p className="-mt-2 px-1 text-xs text-danger">Choose a module.</p>}
 
-              <fieldset className="divide-y divide-line rounded-2xl border border-line px-4">
+              <div key={shakeN} className={shakeN ? "shake" : undefined}>
+              <fieldset className="divide-y divide-line rounded-2xl border border-line bg-surface-solid/40 px-4">
                 <legend className="sr-only">Ratings</legend>
                 {RATING_FIELDS.map((f) => (
                   <StarRating
@@ -178,6 +184,8 @@ export default function FeedbackApp({ presetModule }: { presetModule?: string })
                   />
                 ))}
               </fieldset>
+              <p className="mt-1.5 px-1 text-xs text-subtle">1 = needs work · 5 = loved it</p>
+              </div>
 
               <CommentBox
                 label="What did you like?"
@@ -202,14 +210,16 @@ export default function FeedbackApp({ presetModule }: { presetModule?: string })
               {error && <Notice tone="error">{error}</Notice>}
 
               <div className="sticky bottom-3 z-10">
-                <PrimaryButton busy={busy}>{busy ? "Submitting…" : "Submit feedback"}</PrimaryButton>
+                <PrimaryButton busy={busy}>{busy ? "Sending…" : "Send my feedback"}</PrimaryButton>
               </div>
               {!ready && (
-                <p className="-mt-2 text-center text-xs text-subtle">
+                <p className={`-mt-2 text-center text-xs ${showMissing ? "text-danger" : "text-subtle"}`}>
                   {moduleId === null
                     ? "Pick a module, then rate all four."
                     : missing.length
-                      ? `Still to rate: ${missing.join(", ")}`
+                      ? showMissing
+                        ? "Rate all four to send your feedback."
+                        : `Still to rate: ${missing.join(", ")}`
                       : "Shorten your comment to submit."}
                 </p>
               )}

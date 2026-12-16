@@ -22,24 +22,40 @@ export function PrimaryButton({
   disabled,
   type = "submit",
   onClick,
+  tone = "brand",
 }: {
   children: React.ReactNode;
   busy?: boolean;
   disabled?: boolean;
   type?: "submit" | "button";
   onClick?: () => void;
+  // brand: orange pill with Ebony text (learner pages). ink: dark pill with an orange arrow (staff sign-in).
+  tone?: "brand" | "ink";
 }) {
+  const look =
+    tone === "ink"
+      ? "bg-cta text-cta-ink justify-between pl-6 pr-1.5"
+      : "bg-brand text-on-brand justify-center px-6 shadow-[0_12px_28px_-14px_rgba(242,106,33,0.85)] hover:bg-brand-2";
   return (
     <button
       type={type}
       onClick={onClick}
       disabled={disabled || busy}
       aria-busy={busy || undefined}
-      className="inline-flex h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-cta px-6 text-sm font-semibold text-cta-ink transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+      className={`press nudge inline-flex h-12 w-full items-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${look}`}
     >
       {busy ? <Spinner /> : null}
       {children}
-      {!busy ? <Arrow /> : null}
+      {!busy && tone === "ink" ? (
+        <span className="nudge-arrow grid size-9 place-items-center rounded-full bg-brand text-on-brand">
+          <Arrow />
+        </span>
+      ) : null}
+      {!busy && tone === "brand" ? (
+        <span className="nudge-arrow">
+          <Arrow />
+        </span>
+      ) : null}
     </button>
   );
 }
@@ -49,7 +65,7 @@ export function Notice({ tone, children }: { tone: "error" | "info"; children: R
     <div
       role={tone === "error" ? "alert" : "status"}
       className={`rounded-2xl border px-4 py-3 text-sm ${
-        tone === "error" ? "border-danger/40 bg-danger/10 text-danger" : "border-line bg-surface-2 text-muted"
+        tone === "error" ? "border-danger/40 bg-danger/10 text-danger" : "border-info/30 bg-info/10 text-info"
       }`}
     >
       {children}

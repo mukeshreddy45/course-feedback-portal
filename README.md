@@ -42,6 +42,8 @@ API. It is on the `addon-learner-sync` branch.
 | 6 | Team login and 6 dashboards (`/dashboard/*`), `/data` | ✅ |
 | 7 | Bug sweep, security and privilege audit, fixes (`006_fixes.sql`) | ✅ |
 | 8 | Final checks on the live site, docs, hand-over | ✅ |
+| 9 | Programme health: severity bands for ratings and response rates | ✅ |
+| 10 | Theme: "orange lava, frosted glass", motion and micro-interactions | ✅ |
 
 ## Run locally
 
@@ -266,6 +268,23 @@ response rate:
   `lib/dashboard/severity.ts`.
 - On the sample data: rating 1 Critical, 2 Needs attention, 6 Watch, 15 Good; response rate
   2 Critical, 1 Low, 13 OK, 8 Good (24 batch-modules).
+
+### Theme and motion (Stage 10)
+
+The look takes the Techademy mark, a rising chain of rings, and turns it into a living backdrop
+(`components/LavaBackdrop.tsx`): molten orange rings behind frosted-glass cards, with a fine grain,
+a soft corner glow and thin "echo" rings spreading from the big ring.
+
+- **Colours:** lava orange `#F26A21` for buttons, the active tab, focus and stars; Ebony `#0B0E24`
+  text; White Linen `#FCFAF5` page; an Ebony dark mode. Severity colours never use the brand orange:
+  Critical red, Needs attention / Low Response gold, Watch / OK blue, Good green.
+- **Type:** Onest for text, Geist Mono for numbers and small labels.
+- **Motion by page:** login runs the full chain glow; the learner email step a light spark; the form
+  stays calm; thank-you glows once; dashboards stay still (lighter grain, no contours) so the
+  numbers come first. Taps are small and quick: a press dip, a 3 px arrow nudge, a star pop, a short
+  shake on an error, a tick that draws itself when something is saved.
+- **Light on devices:** pure SVG, no video or WebGL, no blur filters in the moving parts, and the
+  grain is one small static tile. With "reduce motion" on, everything is still.
 
 ### Test checklist (assignment Phase 6)
 
