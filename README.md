@@ -316,3 +316,38 @@ Free plans only; no card needed anywhere.
    test feedback and watch it appear on `/dashboard`.
 
 Every push to `main` deploys automatically; other branches get a private preview link.
+
+## Add-on: team notifications (groundwork, branch `addon-notifications`)
+
+In-app notifications for the team, built with free tools only (no email, no paid services).
+**Ready on this branch:** the database part and the shared code. **Next step:** the bell, panel,
+toast, "since your last visit" strip and settings screen.
+
+| Kind | When | Example | Opens |
+|---|---|---|---|
+| Rating drop | A new response moves a batch-module into Needs attention or Critical | "HTML & CSS · FS-OCT26 dropped to 2.89" | Needs attention |
+| Low response | Daily 09:30 IST, at most once a week per batch-module under 50% | "SEO · DM-NOV26 at 27.6% response" | Pending (that module) |
+| Action follow-up | 7 days after Action Taken | "Overall 2.40 before → 3.10 since 09 Dec" | Needs attention |
+| Recurring theme | Same improvement theme 3+ times on one batch-module in 7 days | "Pace came up 3× for HTML & CSS · FS-OCT26" | Trainer profile |
+| Data check | An import or LMS sync rejects rows | "Workbook import: 15 rows rejected" | Data / Status |
+
+**Privacy:** notifications hold only course, batch, module, trainer and numbers. Never a learner's
+name, email, phone or comment. Only staff can read them; each person's read marks and settings are
+their own. Only the database creates notifications: staff logins cannot create or run them.
+
+**No spam:** a rating drop fires only when a module moves into a worse band (once per band per day);
+weekly items once per week; follow-ups once. Workbook (historical) rows never notify.
+
+**Setup (when this add-on is merged):**
+
+1. Supabase SQL Editor: run `supabase/migrations/010_notifications.sql`.
+2. Supabase → Database → Extensions: turn on **pg_cron**, then run `011_notifications_schedule.sql`
+   (daily job at 09:30 IST). To run it once by hand: `select notify_daily();`
+3. Merge the branch. Shared code: `lib/notifications/types.ts` (kinds, labels, safe links) and
+   `lib/notifications/data.ts` (list with read flags, mark read, save settings).
+
+**Tested locally:** a 3.125 module needed two 1-star portal responses to cross below 3.0, and notified
+exactly once; a third did not repeat; running the daily job twice added nothing new; a fresh import
+with the trigger installed still passes all 9 checks and created no rating notifications; staff
+see 8, a logged-in non-staff account 0, the public is refused; staff cannot create notifications,
+run the job, or mark reads for someone else.
