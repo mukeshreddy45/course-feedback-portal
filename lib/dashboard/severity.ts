@@ -8,12 +8,13 @@ export const MIN_SAMPLE = 5; // fewer responses than this: "Low sample", never C
 
 export type RatingBand = "critical" | "attention" | "watch" | "good" | "sample" | "none";
 export type RateBand = "critical" | "low" | "ok" | "good";
-export type Tone = "danger" | "orange" | "warn" | "ok" | "neutral";
+// Colours: Critical red, Needs attention / Low Response gold, Watch / OK blue, Good green. Never the brand orange.
+export type Tone = "danger" | "orange" | "warn" | "info" | "ok" | "neutral";
 
 export const RATING_BAND_INFO: Record<RatingBand, { label: string; tone: Tone; rule: string }> = {
   critical: { label: "Critical", tone: "danger", rule: `below ${RATING_BANDS.critical}` },
-  attention: { label: "Needs attention", tone: "orange", rule: `${RATING_BANDS.critical} to ${RATING_BANDS.attention}` },
-  watch: { label: "Watch", tone: "warn", rule: `${RATING_BANDS.attention} to ${RATING_BANDS.watch}` },
+  attention: { label: "Needs attention", tone: "warn", rule: `${RATING_BANDS.critical} to ${RATING_BANDS.attention}` },
+  watch: { label: "Watch", tone: "info", rule: `${RATING_BANDS.attention} to ${RATING_BANDS.watch}` },
   good: { label: "Good", tone: "ok", rule: `${RATING_BANDS.watch} and above` },
   sample: { label: "Low sample", tone: "neutral", rule: `fewer than ${MIN_SAMPLE} responses` },
   none: { label: "No responses", tone: "neutral", rule: "no feedback yet" },
@@ -21,8 +22,8 @@ export const RATING_BAND_INFO: Record<RatingBand, { label: string; tone: Tone; r
 
 export const RATE_BAND_INFO: Record<RateBand, { label: string; tone: Tone; rule: string }> = {
   critical: { label: "Critical", tone: "danger", rule: `below ${RATE_BANDS.critical}%` },
-  low: { label: "Low Response", tone: "orange", rule: `${RATE_BANDS.critical}% to ${RATE_BANDS.low}%` },
-  ok: { label: "OK", tone: "warn", rule: `${RATE_BANDS.low}% to ${RATE_BANDS.ok}%` },
+  low: { label: "Low Response", tone: "warn", rule: `${RATE_BANDS.critical}% to ${RATE_BANDS.low}%` },
+  ok: { label: "OK", tone: "info", rule: `${RATE_BANDS.low}% to ${RATE_BANDS.ok}%` },
   good: { label: "Good", tone: "ok", rule: `${RATE_BANDS.ok}% and above` },
 };
 

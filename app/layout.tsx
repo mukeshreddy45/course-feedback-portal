@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
-import { Fraunces, Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Onest } from "next/font/google";
 import "./globals.css";
 
-const sans = Geist({ subsets: ["latin"], variable: "--font-sans-app" });
+const sans = Onest({ subsets: ["latin"], variable: "--font-sans-app" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono-app" });
-const serif = Fraunces({
-  subsets: ["latin"],
-  style: ["italic"],
-  variable: "--font-serif-app",
-});
 
 export const metadata: Metadata = {
   title: "Echo · Course Feedback by Techademy",
@@ -28,7 +23,7 @@ export default function RootLayout({
       lang="en"
       data-theme="dark"
       suppressHydrationWarning
-      className={`${sans.variable} ${mono.variable} ${serif.variable}`}
+      className={`${sans.variable} ${mono.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />

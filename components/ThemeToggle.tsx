@@ -74,7 +74,7 @@ export default function ThemeToggle() {
     <div
       role="radiogroup"
       aria-label="Colour theme"
-      className="flex items-center gap-0.5 rounded-full border border-line bg-surface p-1"
+      className="glass flex items-center gap-0.5 rounded-full border border-line p-1"
     >
       {OPTIONS.map((o) => {
         const active = pref === o.value;
@@ -87,11 +87,14 @@ export default function ThemeToggle() {
             aria-label={o.label}
             title={o.label}
             onClick={() => choose(o.value)}
-            className={`grid h-7 w-7 place-items-center rounded-full transition-colors duration-150 ${
-              active ? "bg-surface-2 text-ink" : "text-subtle hover:text-ink"
+            className={`press grid h-7 w-7 place-items-center rounded-full transition-colors duration-150 ${
+              active ? "bg-surface-solid text-brand-ink shadow-[0_1px_3px_rgba(11,14,36,0.12)]" : "text-subtle hover:text-ink"
             }`}
           >
-            {o.icon}
+            {/* The chosen icon turns a half circle in, once. */}
+            <span key={active ? "on" : "off"} className={active ? "turn grid place-items-center" : "grid place-items-center"}>
+              {o.icon}
+            </span>
           </button>
         );
       })}

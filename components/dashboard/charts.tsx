@@ -20,7 +20,7 @@ import {
 const axis = { stroke: "var(--subtle)", fontSize: 11, tickLine: false, axisLine: false } as const;
 const tooltipStyle = {
   contentStyle: {
-    background: "var(--surface)",
+    background: "var(--surface-solid)",
     border: "1px solid var(--line-strong)",
     borderRadius: 12,
     fontSize: 12,
@@ -31,10 +31,10 @@ const tooltipStyle = {
 };
 
 export const METRIC_COLORS = {
-  teaching: "#6366f1",
-  content: "#14b8a6",
-  pace: "#f59e0b",
-  overall: "#ec4899",
+  teaching: "#4F7CF7",
+  content: "#14A38B",
+  pace: "#A35CF0",
+  overall: "#F26A21",
 } as const;
 
 const shortDate = (iso: string) => {
@@ -58,8 +58,8 @@ export function WeeklyChart({ data }: { data: { week_start: string; avg_overall:
           />
           <Legend wrapperStyle={{ fontSize: 12 }} />
           <ReferenceLine yAxisId="rating" y={3} stroke="var(--danger)" strokeDasharray="4 4" strokeOpacity={0.5} />
-          <Bar yAxisId="count" dataKey="responses" name="Responses" fill="var(--line-strong)" radius={[6, 6, 0, 0]} barSize={22} />
-          <Line yAxisId="rating" type="monotone" dataKey="avg_overall" name="Avg overall" stroke="var(--brand)" strokeWidth={2.5} dot={{ r: 3 }} />
+          <Bar yAxisId="count" dataKey="responses" name="Responses" fill="var(--brand-dim)" radius={[6, 6, 0, 0]} barSize={22} />
+          <Line yAxisId="rating" type="monotone" dataKey="avg_overall" name="Avg overall" stroke="var(--brand-ink)" strokeWidth={2.5} dot={{ r: 3, fill: "var(--surface-solid)", strokeWidth: 2 }} />
         </ComposedChart>
       </ResponsiveContainer>
     </div>

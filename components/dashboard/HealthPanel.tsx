@@ -13,6 +13,7 @@ const BAR: Record<Tone, string> = {
   danger: "bg-danger",
   orange: "bg-orange",
   warn: "bg-warn",
+  info: "bg-info",
   ok: "bg-ok",
   neutral: "bg-line-strong",
 };

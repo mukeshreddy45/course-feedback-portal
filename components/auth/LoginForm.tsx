@@ -7,6 +7,9 @@ import { Notice, PrimaryButton } from "@/components/feedback/ui";
 
 // Team sign-in with email + password (Supabase Auth). Accounts are created by the admin;
 // there is no public sign-up.
+const FIELD =
+  "block rounded-2xl border border-line bg-surface-solid/70 px-4 pb-2.5 pt-2 transition-colors focus-within:border-brand focus-within:ring-4 focus-within:ring-brand-dim";
+
 export default function LoginForm({ next }: { next: string }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -14,12 +17,14 @@ export default function LoginForm({ next }: { next: string }) {
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [tries, setTries] = useState(0); // remounts the fields per attempt, so a wrong password shakes them once
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
     setBusy(true);
     setError(null);
+    setTries((t) => t + 1);
     const { error: authError } = await supabaseBrowser().auth.signInWithPassword({
       email: email.trim().toLowerCase(),
       password,
@@ -36,14 +41,13 @@ export default function LoginForm({ next }: { next: string }) {
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
       <div>
-        <p className="micro">Team sign in</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight">
-          Welcome <span className="font-serif font-normal italic text-brand-ink">back</span>
-        </h1>
+        <p className="micro">Staff sign in</p>
+        <h2 className="mt-2 text-3xl font-semibold tracking-tight">Welcome back</h2>
         <p className="mt-1.5 text-sm text-muted">Use the work email and password your admin set up.</p>
       </div>
 
-      <label className="block rounded-2xl border border-line bg-surface-2 px-4 pb-2.5 pt-2 focus-within:border-brand">
+      <div key={tries} className={error ? "shake flex flex-col gap-4" : "flex flex-col gap-4"}>
+      <label className={FIELD}>
         <span className="micro block">Work email</span>
         <input
           type="email"
@@ -56,7 +60,7 @@ export default function LoginForm({ next }: { next: string }) {
         />
       </label>
 
-      <label className="block rounded-2xl border border-line bg-surface-2 px-4 pb-2.5 pt-2 focus-within:border-brand">
+      <label className={FIELD}>
         <span className="flex items-center justify-between">
           <span className="micro">Password</span>
           <button
@@ -76,15 +80,20 @@ export default function LoginForm({ next }: { next: string }) {
           className="mt-1 w-full bg-transparent text-base outline-none"
         />
       </label>
+      </div>
 
       {error && <Notice tone="error">{error}</Notice>}
 
-      <PrimaryButton busy={busy} disabled={!email || !password}>
+      <PrimaryButton tone="ink" busy={busy} disabled={!email || !password}>
         {busy ? "Signing in…" : "Sign in"}
       </PrimaryButton>
 
-      <p className="rounded-2xl border border-line px-4 py-3 text-xs text-muted">
-        No account, or forgot your password? Ask your admin. Accounts are created by the team, not by sign-up.
+      <p className="flex items-center justify-between gap-3 text-xs text-subtle">
+        <span>Forgot it? Your admin can reset it.</span>
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-ok">
+          <span className="size-1.5 rounded-full bg-ok" aria-hidden="true" />
+          Staff only
+        </span>
       </p>
     </form>
   );

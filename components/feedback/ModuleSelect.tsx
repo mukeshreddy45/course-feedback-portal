@@ -17,8 +17,8 @@ export default function ModuleSelect({
 
   return (
     <div>
-      <label className="block rounded-2xl border border-line bg-surface-2 px-4 pb-2.5 pt-2 focus-within:border-brand">
-        <span className="micro block">Module</span>
+      <label className="block rounded-2xl border border-line bg-surface-solid/70 px-4 pb-2.5 pt-2 transition-colors focus-within:border-brand focus-within:ring-4 focus-within:ring-brand-dim">
+        <span className="micro block">Pick a module</span>
         <select
           value={value ?? ""}
           onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}
@@ -35,7 +35,7 @@ export default function ModuleSelect({
       </label>
 
       <div className="mt-2 flex items-center gap-2 px-1 text-sm" aria-live="polite">
-        <span className="micro">Trainer</span>
+        <span className="micro">Your trainer</span>
         <span className={selected ? "font-medium" : "text-subtle"}>{selected ? selected.trainer : "Shown after you pick a module"}</span>
       </div>
 

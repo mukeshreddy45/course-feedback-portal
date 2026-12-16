@@ -1,7 +1,7 @@
 // Shared building blocks for the team dashboards, in the house style:
 // mono numbers, small capital labels, soft cards, consistent status colours.
 import Link from "next/link";
-import { RATE_BAND_INFO, RATING_BAND_INFO, rateBand, ratingBand } from "@/lib/dashboard/severity";
+import { RATE_BAND_INFO, RATING_BANDS, RATING_BAND_INFO, rateBand, ratingBand } from "@/lib/dashboard/severity";
 
 export function PageHeader({
   title,
@@ -18,7 +18,7 @@ export function PageHeader({
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
         <h1 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
-          {title} {accent && <span className="font-serif font-normal italic text-brand-ink">{accent}</span>}
+          {title} {accent && <span className="font-normal text-subtle">{accent}</span>}
         </h1>
         {description && <p className="mt-1.5 max-w-2xl text-sm text-muted">{description}</p>}
       </div>
@@ -41,8 +41,8 @@ export function Card({ title, children, right, className = "" }: { title?: strin
   );
 }
 
-export function Kpi({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone?: "ok" | "warn" | "danger" }) {
-  const color = tone === "danger" ? "text-danger" : tone === "warn" ? "text-warn" : tone === "ok" ? "text-ok" : "text-ink";
+export function Kpi({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone?: "ok" | "warn" | "info" | "danger" }) {
+  const color = tone ? { danger: "text-danger", warn: "text-warn", info: "text-info", ok: "text-ok" }[tone] : "text-ink";
   return (
     <div className="rounded-[20px] border border-line bg-surface p-4">
       <p className="micro">{label}</p>
@@ -59,19 +59,21 @@ export function fmt(n: number | string | null | undefined, digits = 2): string {
   return Number.isFinite(v) ? v.toFixed(digits) : "—";
 }
 
-/** Colour for an average rating: below 3 red, below 3.5 amber, otherwise normal. */
-export function ratingTone(n: number | string | null | undefined): "danger" | "warn" | undefined {
-  if (n === null || n === undefined) return undefined;
+/** Colour for an average rating, same bands as the badges: Critical red, Needs attention gold, Watch blue. */
+export function ratingTone(n: number | string | null | undefined): "danger" | "warn" | "info" | undefined {
+  if (n === null || n === undefined || n === "") return undefined;
   const v = Number(n);
-  if (v < 3) return "danger";
-  if (v < 3.5) return "warn";
+  if (!Number.isFinite(v)) return undefined;
+  if (v < RATING_BANDS.critical) return "danger";
+  if (v < RATING_BANDS.attention) return "warn";
+  if (v < RATING_BANDS.watch) return "info";
   return undefined;
 }
 
 export function Rating({ value }: { value: number | string | null | undefined }) {
   const tone = ratingTone(value);
   return (
-    <span className={`font-mono tabular-nums ${tone === "danger" ? "text-danger" : tone === "warn" ? "text-warn" : ""}`}>{fmt(value)}</span>
+    <span className={`font-mono tabular-nums ${tone === "danger" ? "text-danger" : tone === "warn" ? "text-warn" : tone === "info" ? "text-info" : ""}`}>{fmt(value)}</span>
   );
 }
 
@@ -81,7 +83,7 @@ export function Badge({ tone, children }: { tone: "danger" | "orange" | "warn" |
     orange: "bg-orange/12 text-orange",
     warn: "bg-warn/12 text-warn",
     ok: "bg-ok/12 text-ok",
-    info: "bg-brand-dim text-brand-ink",
+    info: "bg-info/12 text-info",
     neutral: "bg-surface-2 text-muted",
   }[tone];
   return (

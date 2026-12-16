@@ -48,11 +48,16 @@ export default function LiveRefresh() {
   return (
     <span
       className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] ${
-        status === "live" ? "border-ok/40 text-ok" : "border-line text-subtle"
+        status === "live" ? "border-ok/40 bg-surface-solid/60 text-ok" : "border-line text-subtle"
       }`}
       aria-live="polite"
     >
-      <span className={`h-2 w-2 rounded-full ${status === "live" ? "animate-pulse bg-ok" : "bg-subtle"}`} aria-hidden="true" />
+      {/* The dot ripples once each time new feedback refreshes the page. */}
+      <span
+        key={lastUpdate?.getTime() ?? 0}
+        className={`h-2 w-2 rounded-full ${status === "live" ? `bg-ok ${lastUpdate ? "ripple" : ""}` : "bg-subtle"}`}
+        aria-hidden="true"
+      />
       {label}
     </span>
   );

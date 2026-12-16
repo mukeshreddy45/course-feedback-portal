@@ -117,8 +117,15 @@ export function CopyButton({ text, label = "Copy", copied = "Copied" }: { text: 
           /* clipboard not available: nothing to do */
         }
       }}
-      className="rounded-full border border-line px-2.5 py-1 text-xs text-muted hover:border-line-strong hover:text-ink"
+      className={`press inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition-colors ${
+        done ? "border-ok/40 text-ok" : "border-line text-muted hover:border-line-strong hover:text-ink"
+      }`}
     >
+      {done && (
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path className="draw" d="M5 12l5 5L20 7" />
+        </svg>
+      )}
       {done ? copied : label}
     </button>
   );

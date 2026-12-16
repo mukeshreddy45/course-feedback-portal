@@ -53,7 +53,7 @@ export const RATING_FIELDS = [
 
 export type RatingKey = (typeof RATING_FIELDS)[number]["key"];
 
-export const STAR_LABELS = ["", "Poor", "Fair", "Okay", "Good", "Excellent"] as const;
+export const STAR_LABELS = ["", "Needs work", "Fair", "Okay", "Good", "Loved it"] as const;
 
 // Quick-tap phrases, taken from the most common comments in past feedback.
 export const LIKED_CHIPS = [
